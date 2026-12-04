@@ -1,422 +1,90 @@
-<?xml version='1.0' encoding='utf-8'?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/main_root_container" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg_dark">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-            <androidx.core.widget.NestedScrollView android:id="@+id/tab_device_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true" android:overScrollMode="never" android:paddingBottom="24dp" android:visibility="visible">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/app_name" android:textSize="26sp" android:textStyle="bold" android:textColor="@color/text_primary" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/overview_subtitle" android:textSize="13sp" android:textColor="@color/text_secondary" android:layout_marginTop="2dp" android:layout_marginBottom="16dp" />
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                <FrameLayout android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_feature_icon">
-                                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_device" app:tint="@color/mi_orange" android:importantForAccessibility="no" />
-                                </FrameLayout>
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_marginEnd="8dp" android:layout_weight="1" android:orientation="vertical">
-                                    <TextView android:id="@+id/tv_device_model_header" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="2" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="19sp" android:textStyle="bold" />
-                                    <TextView android:id="@+id/tv_device_os_header" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="2" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="13sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <TextView android:id="@+id/tv_device_shizuku_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_badge_rounded" android:clickable="true" android:focusable="true" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:paddingStart="12dp" android:paddingTop="6dp" android:paddingEnd="12dp" android:paddingBottom="6dp" android:singleLine="true" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_green" android:textSize="12sp" android:textStyle="bold" android:layout_marginTop="12dp" android:layout_gravity="start" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <com.google.android.material.card.MaterialCardView android:id="@+id/card_overview_battery" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
-                            <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:layout_marginEnd="14dp" android:background="@drawable/bg_badge_green">
-                                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_battery_bolt" app:tint="@color/neon_green" android:importantForAccessibility="no" />
-                            </FrameLayout>
-                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/overview_battery" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/text_secondary" />
-                                <TextView android:id="@+id/tv_overview_battery" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/copy_activity_main_tv_overview_battery_b148798" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/text_primary" android:layout_marginTop="2dp" />
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/overview_battery_hint" android:textSize="12sp" android:textColor="@color/text_muted" android:layout_marginTop="4dp" />
-                            </LinearLayout>
-                            <androidx.appcompat.widget.AppCompatImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="8dp" android:src="@drawable/ic_arrow_right" app:tint="@color/text_muted" android:importantForAccessibility="no" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/overview_quick_title" android:textAllCaps="true" android:letterSpacing="0.03" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/text_muted" android:layout_marginBottom="10dp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_quick_game_mode" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:layout_weight="1" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/quick_gaming" style="@style/Widget.MiTool.Button.Primary" android:minHeight="50dp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_quick_boost_ram" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_weight="1" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/quick_hz" style="@style/Widget.MiTool.Button" android:minHeight="50dp" />
-                    </LinearLayout>
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_quick_dns" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:layout_weight="1" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/quick_dns" style="@style/Widget.MiTool.Button" android:minHeight="50dp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_quick_debloat" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_weight="1" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/quick_notifications" style="@style/Widget.MiTool.Button" android:minHeight="50dp" />
-                    </LinearLayout>
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_quick_security_center" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/quick_security_center" style="@style/Widget.MiTool.Button" android:minHeight="50dp" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_toggle_device_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/details_show" android:layout_marginTop="12dp" style="@style/Widget.MiTool.Button.Text" android:minHeight="48dp" />
-                    <LinearLayout android:id="@+id/layout_device_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:layout_marginTop="16dp">
-                        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_00fd91a" android:textColor="@color/neon_cyan" android:textSize="14sp" android:textStyle="bold" />
-                                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:background="@color/card_dark_stroke" />
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_5e3ae0f" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_model" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_70af9b4" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_codename" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_yellow" android:textSize="12sp" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_699f738" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_brand" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_8780879" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_os" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_e9f3491" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_android" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_green" android:textSize="12sp" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_75706e6" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_security" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_6c8ba5c" android:textColor="@color/mi_orange" android:textSize="14sp" android:textStyle="bold" />
-                                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:background="@color/card_dark_stroke" />
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_92fc259" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_cpu_vendor" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_9782509" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_cpu_model" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_6976538" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_cpu_platform" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_yellow" android:textSize="12sp" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_2ae9fe4" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_cpu_cores" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_green" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_049c9c1" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_cpu_arch" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="12sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_c351416" android:textColor="@color/neon_green" android:textSize="14sp" android:textStyle="bold" />
-                                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:background="@color/card_dark_stroke" />
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_f5a53dd" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_display_size" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_21d522a" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_display_res" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_6babd75" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_display_hz" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="13sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_af51a3b" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_display_dpi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="10dp">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_e68e58c" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_display_tech" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_yellow" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_ea383c2" android:textColor="@color/neon_yellow" android:textSize="14sp" android:textStyle="bold" />
-                                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="10dp" android:background="@color/card_dark_stroke" />
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="10dp">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_f60e57f" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                    <TextView android:id="@+id/tv_spec_ram_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_green" android:textSize="12sp" android:textStyle="bold" />
-                                    <ProgressBar android:id="@+id/pb_spec_ram" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp" android:max="100" android:progress="52" android:progressTint="@color/neon_green" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="10dp">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_79040b7" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                    <TextView android:id="@+id/tv_spec_zram_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_yellow" android:textSize="12sp" android:textStyle="bold" />
-                                    <ProgressBar android:id="@+id/pb_spec_zram" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp" android:max="100" android:progress="30" android:progressTint="@color/neon_yellow" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="10dp">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_74ffd2a" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                    <TextView android:id="@+id/tv_spec_storage_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="12sp" android:textStyle="bold" />
-                                    <TextView android:id="@+id/tv_spec_storage_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <ProgressBar android:id="@+id/pb_spec_storage" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp" android:max="100" android:progress="18" android:progressTint="@color/neon_cyan" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_59604ae" android:textColor="@color/mi_orange" android:textSize="14sp" android:textStyle="bold" />
-                                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:background="@color/card_dark_stroke" />
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_2ed8b10" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_battery_percent" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_green" android:textSize="13sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_31a49b6" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_battery_capacity" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_31b4c66" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_battery_cycles" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_yellow" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_6427874" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_battery_temp_voltage" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="12sp" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingEnd="12dp" android:text="@string/copy_activity_main_text_6567d9f" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_spec_battery_health" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_green" android:textSize="12sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                    </LinearLayout>
-                </LinearLayout>
-            </androidx.core.widget.NestedScrollView>
-            <androidx.core.widget.NestedScrollView android:id="@+id/tab_tools_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true" android:overScrollMode="never" android:paddingBottom="24dp" android:visibility="gone">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tools_title" android:textSize="26sp" android:textStyle="bold" android:textColor="@color/text_primary" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tools_intro" android:textSize="13sp" android:textColor="@color/text_secondary" android:layout_marginTop="2dp" android:layout_marginBottom="14dp" />
-                    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-                        <EditText android:id="@+id/et_tool_search" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:hint="@string/tools_search" android:textSize="15sp" android:textColor="@color/text_primary" android:textColorHint="@color/text_muted" android:singleLine="true" android:inputType="text" android:imeOptions="actionSearch" android:paddingStart="16dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:paddingEnd="54dp" android:background="@drawable/bg_card_rounded" />
-                        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/btn_tool_search_clear" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="4dp" android:padding="12dp" android:src="@drawable/ic_close" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Xóa nội dung tìm kiếm" android:visibility="gone" app:tint="@color/text_secondary" />
-                    </FrameLayout>
-                    <LinearLayout android:id="@+id/layout_tool_groups" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-                    <TextView android:id="@+id/tv_tool_search_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="24dp" android:text="@string/tools_empty" android:textSize="16sp" android:textColor="@color/text_secondary" android:visibility="gone" />
-                </LinearLayout>
-            </androidx.core.widget.NestedScrollView>
-            <androidx.core.widget.NestedScrollView android:id="@+id/tab_battery_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true" android:overScrollMode="never" android:paddingBottom="24dp" android:visibility="gone">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/battery_title" android:textColor="@color/text_primary" android:textSize="26sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/battery_subtitle" android:textColor="@color/text_secondary" android:textSize="13sp" />
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_6279d8b" android:textColor="@color/mi_orange" android:textSize="14sp" android:textStyle="bold" />
-                                <TextView android:id="@+id/tv_charging_protocol_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_badge_rounded" android:paddingStart="10dp" android:paddingTop="4dp" android:paddingEnd="10dp" android:paddingBottom="4dp" android:text="@string/copy_activity_main_tv_charging_protocol_a0fab46" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                <TextView android:id="@+id/tv_battery_percent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-black" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_green" android:textSize="42sp" />
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical">
-                                    <TextView android:id="@+id/tv_battery_power" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-black" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="22sp" />
-                                    <TextView android:id="@+id/tv_battery_plug_type" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="54dp" android:gravity="center" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="8dp">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:gravity="center" android:text="@string/battery_voltage_title" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_battery_voltage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="monospace" android:singleLine="true" android:gravity="center" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="13sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <View android:layout_width="6dp" android:layout_height="match_parent" />
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="54dp" android:gravity="center" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="8dp">
-                                    <TextView android:id="@+id/tv_charging_current_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:gravity="center" android:text="@string/copy_activity_main_tv_charging_current_18e1a30" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_charging_current_val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="monospace" android:singleLine="true" android:gravity="center" android:text="@string/copy_activity_main_tv_charging_current_0e1ac1d" android:textColor="@color/neon_green" android:textSize="13sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <View android:layout_width="6dp" android:layout_height="match_parent" />
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="54dp" android:gravity="center" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="8dp">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:gravity="center" android:text="@string/copy_activity_main_text_63cc749" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_battery_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="monospace" android:singleLine="true" android:gravity="center" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_yellow" android:textSize="13sp" android:textStyle="bold" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_4769651" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                <TextView android:id="@+id/tv_charge_eta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_tv_charge_eta_33e9bcd" android:textColor="@color/neon_yellow" android:textSize="12sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="10dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_449d025" android:textColor="@color/mi_orange" android:textSize="12sp" android:textStyle="bold" />
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_459cd38" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_battery_design_capacity" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_fc0ced9" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_battery_actual_capacity" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_green" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_62a47d2" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_battery_cycle_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_device_model_head_16c091f" android:textColor="@color/neon_cyan" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_test_cable" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="4dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="@string/copy_activity_main_btn_test_cable_18a36c6" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_open_battery_secret_info" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="4dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="@string/copy_activity_main_btn_open_battery_sec_4e36945" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                            </LinearLayout>
-                            <ProgressBar android:id="@+id/pb_cable_test" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="6dp" android:max="10" android:progress="0" android:progressTint="@color/mi_orange" android:visibility="gone" />
-                            <LinearLayout android:id="@+id/layout_cable_test_result" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="10dp" android:visibility="gone">
-                                <TextView android:id="@+id/tv_cable_rating_stars" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-black" android:text="@string/copy_activity_main_tv_cable_rating_star_d853ab0" android:textColor="@color/mi_orange" android:textSize="13sp" />
-                                <TextView android:id="@+id/tv_cable_rating_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:lineSpacingExtra="2dp" android:text="@string/copy_activity_main_tv_cable_rating_desc_cab5ce5" android:textColor="@color/text_primary" android:textSize="12sp" />
-                                <TextView android:id="@+id/tv_cable_rating_metrics" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_cable_rating_metr_42b49a4" android:textColor="@color/neon_cyan" android:textSize="12sp" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_7b14432" android:textColor="@color/mi_orange" android:textSize="14sp" android:textStyle="bold" />
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_reset_sot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/copy_activity_main_btn_reset_sot_38f5bb9" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_customize_sot_widget" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/copy_activity_main_btn_customize_sot_wi_00ab079" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                            </LinearLayout>
-                            <TextView android:id="@+id/tv_sot_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/copy_activity_main_tv_sot_desc_1a0f990" android:textColor="@color/text_muted" android:textSize="12sp" />
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="12dp">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_adfc27d" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_sot_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="sans-serif-black" android:maxLines="1" android:ellipsize="end" android:text="@string/copy_activity_main_tv_sot_duration_bd52249" android:textColor="@color/neon_cyan" android:textSize="20sp" />
-                                </LinearLayout>
-                                <View android:layout_width="8dp" android:layout_height="match_parent" />
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="12dp">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_ba5a430" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_sot_total_used" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:text="@string/copy_activity_main_tv_sot_duration_bd52249" android:textColor="@color/neon_green" android:textSize="16sp" android:textStyle="bold" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <LinearLayout android:id="@+id/layout_sot_estimate" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="12dp">
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:orientation="vertical">
-                                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_8dedad2" android:textColor="@color/neon_yellow" android:textSize="12sp" android:textStyle="bold" android:gravity="start" />
-                                    <TextView android:id="@+id/tv_sot_drain_rate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/copy_activity_main_tv_sot_drain_rate_e7d1754" android:textColor="@color/text_secondary" android:textSize="12sp" android:gravity="start" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="start" android:orientation="vertical">
-                                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_18fa94f" android:textColor="@color/text_secondary" android:textSize="12sp" android:gravity="start" />
-                                    <TextView android:id="@+id/tv_sot_estimate_screen_on" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="@string/copy_activity_main_tv_sot_estimate_scre_14e3eb8" android:textColor="@color/neon_cyan" android:textSize="12sp" android:textStyle="bold" android:gravity="start" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="start" android:orientation="vertical">
-                                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_3d97b00" android:textColor="@color/text_secondary" android:textSize="12sp" android:gravity="start" />
-                                    <TextView android:id="@+id/tv_sot_estimate_mixed" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="@string/copy_activity_main_tv_sot_estimate_scre_14e3eb8" android:textColor="@color/neon_green" android:textSize="12sp" android:textStyle="bold" android:gravity="start" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <TextView android:id="@+id/tv_sot_unplug_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/copy_activity_main_tv_sot_unplug_info_da2ff32" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_b8a67b2" android:textColor="@color/mi_orange" android:textSize="14sp" android:textStyle="bold" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/copy_activity_main_text_4af28e5" android:textColor="@color/text_muted" android:textSize="12sp" />
-                            <app.cd.mitool.view.BatteryDrainChartView android:id="@+id/chart_battery_drain" android:layout_width="match_parent" android:layout_height="170dp" android:layout_marginTop="8dp" />
-                            <TextView android:id="@+id/tv_drain_chart_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/bg_card_rounded" android:padding="8dp" android:text="@string/copy_activity_main_tv_drain_chart_summa_1afcadd" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/battery_drain_title" android:textColor="@color/mi_orange" android:textSize="14sp" android:textStyle="bold" />
-                                    <TextView android:id="@+id/tv_drain_apps_subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/copy_activity_main_tv_drain_apps_subtit_9e2c3f5" android:textColor="@color/text_muted" android:textSize="12sp" />
-                                </LinearLayout>
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_refresh_drain_apps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/copy_activity_main_btn_refresh_drain_ap_61b0561" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                            </LinearLayout>
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_drain_filter_unplug" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:layout_weight="1" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="@string/copy_activity_main_btn_drain_filter_unp_c46d942" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_drain_filter_today" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_weight="1" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="@string/copy_activity_main_btn_drain_filter_tod_995580a" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                            </LinearLayout>
-                            <LinearLayout android:id="@+id/layout_drain_perm_needed" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@color/card_highlight" android:orientation="vertical" android:padding="12dp" android:visibility="gone">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_a34ad3e" android:textColor="@color/neon_yellow" android:textSize="12sp" />
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
-                                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_drain_grant_shizuku" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="@string/copy_activity_main_btn_drain_grant_shiz_6305a2b" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_drain_open_settings" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="@string/copy_activity_main_btn_drain_open_setti_7c0990b" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <LinearLayout android:id="@+id/layout_drain_apps_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
-                            <TextView android:id="@+id/tv_drain_apps_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:padding="16dp" android:text="@string/copy_activity_main_tv_drain_apps_empty_e430324" android:textColor="@color/text_muted" android:textSize="12sp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                </LinearLayout>
-            </androidx.core.widget.NestedScrollView>
-            <androidx.core.widget.NestedScrollView android:id="@+id/tab_settings_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true" android:overScrollMode="never" android:paddingBottom="24dp" android:visibility="gone">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_01f3f39" android:textColor="@color/text_primary" android:textSize="26sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/settings_subtitle" android:textColor="@color/text_secondary" android:textSize="13sp" />
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_47a5629" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                                <TextView android:id="@+id/tv_shizuku_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_badge_rounded" android:paddingStart="8dp" android:paddingTop="3dp" android:paddingEnd="8dp" android:paddingBottom="3dp" android:text="@string/copy_activity_main_tv_shizuku_badge_8ecb7f0" android:textColor="@color/neon_cyan" android:textSize="12sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <TextView android:id="@+id/tv_shizuku_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/shizuku_status_not_running" android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:lineSpacingExtra="2dp" android:text="@string/shizuku_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                            <com.google.android.material.button.MaterialButton android:id="@+id/btn_shizuku_grant_auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/btn_shizuku_grant_auto" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                            <com.google.android.material.button.MaterialButton android:id="@+id/btn_shizuku_open" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/btn_shizuku_open" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_bf85280" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                            <LinearLayout android:id="@+id/btn_perm_autostart" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:minHeight="56dp" android:orientation="horizontal" android:paddingTop="10dp" android:paddingBottom="10dp">
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/perm_autostart_title" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/copy_activity_main_text_6ec40db" android:textColor="@color/text_muted" android:textSize="12sp" />
-                                </LinearLayout>
-                                <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_arrow_right" app:tint="@color/text_muted" android:importantForAccessibility="no" />
-                            </LinearLayout>
-                            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/card_dark_stroke" />
-                            <LinearLayout android:id="@+id/btn_perm_battery_saver" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:minHeight="56dp" android:orientation="horizontal" android:paddingTop="10dp" android:paddingBottom="10dp">
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_4b07741" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/copy_activity_main_text_9780500" android:textColor="@color/text_muted" android:textSize="12sp" />
-                                </LinearLayout>
-                                <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_arrow_right" app:tint="@color/text_muted" android:importantForAccessibility="no" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_9101be6" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                                <TextView android:id="@+id/tv_theme_current_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_badge_rounded" android:paddingStart="8dp" android:paddingTop="3dp" android:paddingEnd="8dp" android:paddingBottom="3dp" android:text="@string/copy_activity_main_tv_theme_current_bad_d90f70a" android:textColor="@color/neon_cyan" android:textSize="12sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/copy_activity_main_text_eaf9f44" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_theme_system" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:layout_weight="1" android:paddingLeft="2dp" android:paddingRight="2dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:text="@string/copy_activity_main_btn_theme_system_31dcad6" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_theme_light" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:layout_weight="1" android:paddingLeft="2dp" android:paddingRight="2dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:text="@string/copy_activity_main_btn_theme_light_55942c0" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                                <com.google.android.material.button.MaterialButton android:id="@+id/btn_theme_dark" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_weight="1" android:paddingLeft="2dp" android:paddingRight="2dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:text="@string/copy_activity_main_btn_theme_dark_ca1dd55" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_70e1d80" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_badge_rounded" android:paddingStart="8dp" android:paddingTop="3dp" android:paddingEnd="8dp" android:paddingBottom="3dp" android:text="@string/copy_activity_main_text_6069d14" android:textColor="@color/neon_green" android:textSize="12sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/copy_activity_main_text_53cd2a7" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                            <com.google.android.material.button.MaterialButton android:id="@+id/btn_settings_customize_widget" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/copy_activity_main_btn_settings_customi_1add9e3" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/card_dark" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/card_dark_stroke" app:strokeWidth="1dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                <FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_circle_icon" android:backgroundTint="#26FF6700">
-                                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:src="@drawable/ic_speed" app:tint="@color/mi_orange" android:importantForAccessibility="no" />
-                                </FrameLayout>
-                                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_089f3b1" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/copy_activity_main_text_1e8f143" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                </LinearLayout>
-                                <TextView android:id="@+id/tv_settings_update_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_badge_rounded" android:paddingStart="8dp" android:paddingTop="3dp" android:paddingEnd="8dp" android:paddingBottom="3dp" android:text="@string/copy_activity_main_tv_settings_update_b_7493fae" android:textColor="@color/neon_green" android:textSize="12sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="12dp">
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_61a0191" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_settings_current_version" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="@string/copy_activity_main_tv_settings_current_e0ba675" android:textColor="@color/neon_cyan" android:textSize="12sp" android:textStyle="bold" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_b322bd1" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_text_cab70d0" android:textColor="@color/text_primary" android:textSize="12sp" />
-                                </LinearLayout>
-                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/copy_activity_main_text_fdbdc8e" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                                    <TextView android:id="@+id/tv_settings_last_check" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_activity_main_tv_settings_last_che_332d45e" android:textColor="@color/text_muted" android:textSize="12sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <com.google.android.material.button.MaterialButton android:id="@+id/btn_check_update_now" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/copy_activity_main_btn_check_update_now_36ad101" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                </LinearLayout>
-            </androidx.core.widget.NestedScrollView>
-        </FrameLayout>
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/card_dark_stroke" />
-        <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottom_navigation" android:layout_width="match_parent" android:layout_height="72dp" android:background="@color/card_dark" app:elevation="0dp" app:itemIconTint="@color/nav_item_color" app:itemTextColor="@color/nav_item_color" app:menu="@menu/bottom_nav_menu" android:minHeight="64dp" android:backgroundTint="@color/card_dark" app:labelVisibilityMode="labeled" app:itemHorizontalTranslationEnabled="false" />
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/main_root_container"
+    android:background="@color/bg_dark"
+    android:focusableInTouchMode="true">
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/main_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="20dp">
+      <ImageView
+          android:layout_width="40dp"
+          android:layout_height="40dp"
+          android:src="@drawable/ic_app_icon"
+          android:importantForAccessibility="no"/>
+      <TextView
+          style="@style/TextAppearance.MiTool.Brand"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:layout_marginStart="7dp"
+          android:text="@string/app_name"/>
+      <androidx.appcompat.widget.AppCompatImageButton
+          android:layout_width="48dp"
+          android:layout_height="48dp"
+          android:id="@+id/action_find_tool"
+          android:src="@drawable/ic_search"
+          android:contentDescription="@string/find_tool_action"
+          android:background="?attr/selectableItemBackgroundBorderless"
+          app:tint="@color/text_primary"/>
     </LinearLayout>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/card_dark_stroke"
+        android:importantForAccessibility="no"/>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+      <include
+          layout="@layout/screen_overview"/>
+      <ViewStub
+          android:id="@+id/stub_tools"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:layout="@layout/screen_tools" />
+      <ViewStub
+          android:id="@+id/stub_battery"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:layout="@layout/screen_battery" />
+      <ViewStub
+          android:id="@+id/stub_settings"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:layout="@layout/screen_settings" />
+    </FrameLayout>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:id="@+id/main_nav_divider"
+        android:background="@color/card_dark_stroke"
+        android:importantForAccessibility="no"/>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/bottom_navigation"
+        android:minHeight="64dp"
+        android:backgroundTint="@color/card_dark"
+        app:elevation="0dp"
+        app:menu="@menu/bottom_nav_menu"
+        app:itemIconTint="@color/nav_item_color"
+        app:itemTextColor="@color/nav_item_color"
+        app:labelVisibilityMode="labeled"
+        app:itemHorizontalTranslationEnabled="false"/>
+  </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,23 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@color/card_dark"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/card_dark_stroke"
-    app:strokeWidth="1dp">
+    android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:minHeight="76dp"
+        android:minHeight="72dp"
         android:orientation="horizontal"
         android:padding="14dp">
 
@@ -27,12 +21,13 @@
             android:layout_marginEnd="14dp"
             android:background="@drawable/bg_feature_icon">
 
-            <ImageView
+            <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/feature_icon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:layout_gravity="center"
-                android:importantForAccessibility="no" />
+                android:importantForAccessibility="no"
+                app:tint="@color/mi_orange" />
         </FrameLayout>
 
         <LinearLayout
@@ -46,7 +41,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/text_primary"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -67,4 +62,4 @@
             android:src="@drawable/ic_arrow_right"
             app:tint="@color/text_muted" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>

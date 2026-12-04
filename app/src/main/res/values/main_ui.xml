@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="main_content_width" type="dimen">-1</item>
+
+    <string name="value_unknown">—</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="find_tool_action">Tìm tiện ích</string>
+    <string name="clear_tool_search">Xóa nội dung tìm kiếm</string>
+    <string name="overview_battery_short">Pin</string>
+    <string name="overview_memory">Bộ nhớ RAM</string>
+    <string name="overview_memory_used">Đang sử dụng</string>
+    <string name="overview_percent">%1$d%%</string>
+    <string name="overview_device_os">%1$s · %2$s</string>
+    <string name="overview_hz">%1$d Hz</string>
+    <string name="overview_dpi">%1$d DPI</string>
+    <string name="overview_design_capacity">%1$d mAh (thiết kế)</string>
+    <string name="overview_design_unavailable">Chưa có dữ liệu dung lượng thiết kế</string>
+    <string name="overview_cycle_count">%1$d chu kỳ sạc</string>
+    <string name="overview_battery_detail">%1$s (%2$s)</string>
+    <string name="battery_on_battery">Đang dùng pin</string>
+    <string name="all_tools_action">Tất cả tiện ích</string>
+    <string name="shizuku_inactive_short">Shizuku chưa chạy</string>
+    <string name="shizuku_pending_short">Shizuku chờ cấp quyền</string>
+    <string name="shizuku_ready_short">Shizuku đã cấp quyền</string>
+    <string name="shizuku_missing_short">Thiết lập Shizuku</string>
+    <string name="shizuku_not_installed">Chưa cài Shizuku</string>
+    <string name="shizuku_install_action">Tải Shizuku</string>
+    <string name="shizuku_grant_app_access">Cấp quyền Shizuku cho Mi Tool</string>
+    <string name="tool_categories">Lọc theo nhóm tiện ích</string>
+    <string name="tool_filter_all">Tất cả</string>
+    <string name="tool_filter_performance">Hiệu năng</string>
+    <string name="tool_filter_battery">Pin &amp; thông báo</string>
+    <string name="tool_filter_network">Kết nối</string>
+    <string name="tool_filter_display">Hiển thị</string>
+    <string name="tool_filter_system">Hệ thống</string>
+    <string name="tools_empty_title">Không tìm thấy tiện ích</string>
+    <string name="reset_tool_filters">Xóa bộ lọc và từ khóa</string>
+    <string name="tool_alias_game">fps hud gaming game joyose chống lag giảm nhiệt</string>
+    <string name="tool_alias_hz">hz refresh rate màn hình 60 90 120 144</string>
+    <string name="tool_alias_ram">ram dọn ram quản lý chạy ngầm bộ nhớ</string>
+    <string name="tool_alias_alerts">sạc charge widget giọng nói tts khóa màn hình</string>
+    <string name="tool_alias_notifications">notification fix zalo doze khắc phục chậm trễ</string>
+    <string name="tool_alias_dns">dns dot adguard cloudflare google quad9 chặn quảng cáo</string>
+    <string name="tool_alias_calls">volte vowifi cuộc gọi nhà mạng</string>
+    <string name="tool_alias_clock">clock widget nổi giây</string>
+    <string name="tool_alias_debloat">debloat bloatware gỡ app đóng băng vô hiệu hóa</string>
+    <string name="tool_alias_system">xiaomi miui hyperos cit bảo mật security quảng cáo tự khởi chạy</string>
+    <string name="summary_game_choices">Cấu hình mát 60 FPS và HUD nổi</string>
+    <string name="summary_game_balanced">Cấu hình đã chọn: cân bằng 90 FPS</string>
+    <string name="summary_game_custom">Cấu hình đã chọn: tùy chỉnh</string>
+    <string name="summary_game_joyose_off">Joyose đang tắt · Kiểm tra cấu hình trò chơi</string>
+    <string name="summary_dns_unsupported">Yêu cầu Android 9 trở lên</string>
+    <string name="battery_section_now">Pin &amp; sạc</string>
+    <string name="battery_section_usage">Mức sử dụng</string>
+    <string name="battery_usage_session_title">Thời gian bật màn hình</string>
+    <string name="battery_live_title">Trạng thái hiện tại</string>
+    <string name="battery_diagnostics_title">Kiểm tra sạc và pin</string>
+    <string name="battery_diagnostics_desc">Đo dòng sạc khi đã cắm cáp hoặc mở thông tin pin của hệ thống.</string>
+    <string name="battery_diagnostics_cit">Kiểm tra phần cứng Xiaomi (CIT)</string>
+    <string name="battery_diagnostics_system">Thông tin pin Android</string>
+    <string name="battery_reset_session_title">Đặt lại phiên dùng pin?</string>
+    <string name="battery_reset_session_body">Bộ đếm thời gian bật màn hình sẽ bắt đầu lại từ mức pin hiện tại.</string>
+    <string name="battery_reset_session_action">Đặt lại</string>
+    <string name="battery_cable_cancel">Dừng đo</string>
+    <string name="battery_cable_start">Đo dòng sạc</string>
+    <string name="battery_cable_repeat">Đo lại dòng sạc</string>
+    <string name="battery_cable_progress">Dừng đo (%1$d/%2$d)</string>
+    <string name="battery_cable_not_charging">Hãy cắm cáp và đợi thiết bị bắt đầu sạc.</string>
+    <string name="battery_cable_disconnected">Thiết bị đã ngừng sạc. Phép đo đã dừng.</string>
+    <string name="battery_cable_missing_readings">Thiết bị chưa cung cấp đủ số đo dòng điện và điện áp.</string>
+    <string name="battery_cable_result">Kết quả đo dòng sạc</string>
+    <string name="battery_cable_result_desc">Dòng điện thay đổi theo mức pin, nhiệt độ và tác vụ đang chạy.</string>
+    <string name="battery_cable_result_metrics">Dòng đỉnh %1$d mA · Trung bình %2$d mA\nĐộ ổn định %3$d%% · Công suất trung bình %4$.1f W</string>
+    <string name="battery_current_charge">Dòng sạc</string>
+    <string name="battery_current_discharge">Dòng xả</string>
+    <string name="battery_current_neutral">Dòng điện</string>
+    <string name="battery_current_ma">%1$d mA</string>
+    <string name="battery_capacity_mah">%1$d mAh</string>
+    <string name="battery_fully_charged">Đã sạc đầy</string>
+    <string name="battery_charge_eta">Sạc đầy</string>
+    <string name="battery_open_diagnostics">Mở thông tin pin</string>
+    <string name="battery_measurement_label">Số đo tại pin</string>
+    <string name="battery_app_time_share">(%1$d%% thời gian)</string>
+    <string name="battery_stop_app_title">Dừng %1$s?</string>
+    <string name="battery_stop_app_body">Ứng dụng có thể ngừng chạy nền và gửi thông báo cho đến lần mở tiếp theo.</string>
+    <string name="battery_stop_app_action">Dừng ứng dụng</string>
+    <string name="settings_access_title">Quyền và chạy nền</string>
+    <string name="settings_personalize_title">Cá nhân hóa</string>
+    <string name="settings_theme_explanation">Chọn sáng, tối hoặc theo cài đặt Android.</string>
+    <string name="settings_about_title">Ứng dụng</string>
+    <string name="dns_provider_heading">Máy chủ DNS</string>
+    <string name="dns_mode_heading">Chế độ kết nối</string>
+    <string name="notif_manual_show">Cài đặt chạy nền và kiểm tra FCM</string>
+    <string name="notif_manual_hide">Ẩn cài đặt chạy nền và FCM</string>
+
+    <style name="TextAppearance.MiTool.Page" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">32sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="TextAppearance.MiTool.Brand" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">21sp</item>
+    </style>
+    <style name="TextAppearance.MiTool.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="TextAppearance.MiTool.SheetTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">23sp</item>
+    </style>
+    <style name="TextAppearance.MiTool.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="TextAppearance.MiTool.Metric" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="TextAppearance.MiTool.HeroTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/overview_hero_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="TextAppearance.MiTool.HeroBody" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/overview_hero_secondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="Widget.MiTool.Panel" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/card_dark</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="strokeColor">@color/card_dark_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+    <style name="Widget.MiTool.SheetClose" parent="">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:contentDescription">@string/action_close</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:src">@drawable/ic_close</item>
+        <item name="tint">@color/text_primary</item>
+    </style>
+    <style name="Widget.MiTool.Button.Quick" parent="Widget.MiTool.Button">
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:minHeight">55dp</item>
+        <item name="backgroundTint">@color/card_dark</item>
+        <item name="strokeColor">@color/card_dark_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">15dp</item>
+        <item name="iconTint">@color/mi_orange</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+    <style name="Widget.MiTool.Button.Hero" parent="Widget.MiTool.Button">
+        <item name="android:textColor">@color/overview_hero_text</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="backgroundTint">@color/overview_hero_control</item>
+        <item name="rippleColor">@color/overview_hero_ripple</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+    <style name="Widget.MiTool.Button.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/nav_item_color</item>
+        <item name="backgroundTint">@color/segment_fill</item>
+        <item name="strokeColor">@color/card_dark_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+    <style name="Widget.MiTool.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="ensureMinTouchTargetSize">true</item>
+        <item name="chipMinHeight">34dp</item>
+        <item name="chipBackgroundColor">@color/segment_fill</item>
+        <item name="chipStrokeColor">@color/card_dark_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textColor">@color/nav_item_color</item>
+    </style>
+</resources>

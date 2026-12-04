@@ -4,43 +4,29 @@ import android.Manifest;
 import android.app.NotificationManager;
 import android.app.StatusBarManager;
 import android.content.BroadcastReceiver;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -51,53 +37,41 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.OnApplyWindowInsetsListener;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
-import com.google.android.material.navigation.NavigationBarView;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 import app.cd.mitool.service.FloatingClockService;
 import app.cd.mitool.service.FloatingClockTileService;
-import app.cd.mitool.service.FloatingGameHudService;
-import app.cd.mitool.service.GameHudTileService;
 import app.cd.mitool.service.NotificationClockService;
 import app.cd.mitool.service.RefreshRateTileService;
 import app.cd.mitool.util.BatteryHelper;
-import app.cd.mitool.util.BatteryUsageHelper;
 import app.cd.mitool.util.DebloatHelper;
-import app.cd.mitool.util.DeviceInfoHelper;
-import app.cd.mitool.util.GamingFpsHelper;
-import app.cd.mitool.util.NotificationFixHelper;
 import app.cd.mitool.util.PreferencesHelper;
-import android.widget.CheckBox;
 import app.cd.mitool.util.PrivateDnsHelper;
 import app.cd.mitool.util.RamBoosterHelper;
 import app.cd.mitool.util.RefreshRateHelper;
 import app.cd.mitool.util.ShizukuHelper;
-import app.cd.mitool.util.BatteryHistoryHelper;
-import app.cd.mitool.util.ChargingTesterHelper;
-import app.cd.mitool.util.ShortcutHelper;
 import app.cd.mitool.util.SotHelper;
 import app.cd.mitool.util.SystemClockHelper;
 import app.cd.mitool.util.UpdateHelper;
 import app.cd.mitool.util.VoiceAlertHelper;
 import app.cd.mitool.util.VoLteHelper;
 import app.cd.mitool.util.XiaomiHelper;
-import app.cd.mitool.view.BatteryDrainChartView;
+import app.cd.mitool.ui.BatteryScreen;
+import app.cd.mitool.ui.DeviceOverview;
+import app.cd.mitool.ui.FeatureCatalog;
+import app.cd.mitool.ui.GameToolsSheet;
+import app.cd.mitool.ui.NotificationToolsSheet;
+import app.cd.mitool.ui.MainNavigation;
 import rikka.shizuku.Shizuku;
 
 public class MainActivity extends AppCompatActivity {
@@ -107,122 +81,16 @@ public class MainActivity extends AppCompatActivity {
 
     private PreferencesHelper prefs;
 
-    // Navigation & Tabs
-    private View tabDeviceScroll;
-    private View tabToolsScroll;
-    private View tabBatteryScroll;
-    private View tabSettingsScroll;
-    private BottomNavigationView bottomNav;
-
-    // Device Specs Views (Tab 1: Home)
-    private TextView tvDeviceModelHeader;
-    private TextView tvDeviceOsHeader;
-    private TextView tvDeviceShizukuBadge;
-    private TextView tvSpecModel;
-    private TextView tvSpecCodename;
-    private TextView tvSpecBrand;
-    private TextView tvSpecOs;
-    private TextView tvSpecAndroid;
-    private TextView tvSpecSecurity;
-    private TextView tvSpecCpuVendor;
-    private TextView tvSpecCpuModel;
-    private TextView tvSpecCpuPlatform;
-    private TextView tvSpecCpuCores;
-    private TextView tvSpecCpuArch;
-    private TextView tvSpecDisplaySize;
-    private TextView tvSpecDisplayRes;
-    private TextView tvSpecDisplayHz;
-    private TextView tvSpecDisplayDpi;
-    private TextView tvSpecDisplayTech;
-    private TextView tvSpecRamText;
-    private ProgressBar pbSpecRam;
-    private TextView tvSpecZramText;
-    private ProgressBar pbSpecZram;
-    private TextView tvSpecStorageText;
-    private TextView tvSpecStorageSub;
-    private ProgressBar pbSpecStorage;
-    private TextView tvSpecBatteryPercent;
-    private TextView tvSpecBatteryCapacity;
-    private TextView tvSpecBatteryCycles;
-    private TextView tvSpecBatteryTempVoltage;
-    private TextView tvSpecBatteryHealth;
-    private MaterialButton btnQuickGameMode;
-    private MaterialButton btnQuickBoostRam;
-    private MaterialButton btnQuickDns;
-    private MaterialButton btnQuickDebloat;
-
-    // Grouped Feature Cards (Tab 2: Tools)
-    private View cardToolHz;
-    private View cardToolGameFps;
-    private View cardToolDebloater;
-    private View cardToolPrivateDns;
-    private View cardToolVolte;
-    private View cardToolRam;
-    private View cardToolClock;
-    private View cardToolBatteryAlert;
-    private View cardToolMiuiUtils;
-    private View cardToolNotifFix;
-
-    private TextView tvToolHzSub;
-    private TextView tvToolGameFpsSub;
-    private TextView tvToolDebloaterSub;
-    private TextView tvToolPrivateDnsSub;
-    private TextView tvToolVolteSub;
-    private TextView tvToolRamSub;
-    private TextView tvToolClockSub;
-    private TextView tvToolBatteryAlertSub;
-    private TextView tvToolMiuiUtilsSub;
-    private TextView tvToolNotifFixSub;
-
-    // Tab 3: Battery Monitoring Views
-    private TextView tvBatteryPercent;
-    private TextView tvBatteryPlugType;
-    private TextView tvChargeEta;
-    private TextView tvBatteryPower;
-    private TextView tvBatteryTemp;
-    private TextView tvBatteryVoltage;
-    private TextView tvBatteryDesignCapacity;
-    private TextView tvBatteryActualCapacity;
-    private TextView tvBatteryCycleCount;
-    private MaterialButton btnOpenBatterySecretInfo;
-
-    // Charging Tester & Protocol Views
-    private TextView tvChargingProtocolBadge;
-    private TextView tvChargingCurrentLabel;
-    private TextView tvChargingCurrentVal;
-    private MaterialButton btnTestCable;
-    private ProgressBar pbCableTest;
-    private LinearLayout layoutCableTestResult;
-    private TextView tvCableRatingStars;
-    private TextView tvCableRatingDesc;
-    private TextView tvCableRatingMetrics;
-
-    // SOT & Battery Drain Monitor Views
-    private TextView tvSotDuration;
-    private TextView tvSotTotalUsed;
-    private TextView tvSotUnplugInfo;
-    private TextView tvSotEstimateScreenOn;
-    private TextView tvSotEstimateMixed;
-    private TextView tvSotDrainRate;
-    private BatteryDrainChartView chartBatteryDrain;
-    private TextView tvDrainChartSummary;
-    private MaterialButton btnResetSot;
-    private MaterialButton btnRefreshDrainApps;
-    private MaterialButton btnDrainFilterUnplug;
-    private MaterialButton btnDrainFilterToday;
-    private View layoutDrainPermNeeded;
-    private MaterialButton btnDrainGrantShizuku;
-    private MaterialButton btnDrainOpenSettings;
-    private LinearLayout layoutDrainAppsContainer;
-    private TextView tvDrainAppsEmpty;
-    private TextView tvDrainAppsSubtitle;
-    private int currentDrainFilter = BatteryUsageHelper.FILTER_SINCE_UNPLUG;
+    private MainNavigation navigation;
+    private DeviceOverview overview;
+    private FeatureCatalog catalog;
+    private BatteryScreen battery;
+    private Bundle batteryState;
+    private int savedToolCategory;
+    private String savedToolQuery = "";
+    private boolean resumed;
 
     // Tab 4: Settings Views
-    private TextView tvThemeCurrentBadge;
-    private MaterialButton btnThemeSystem;
-    private MaterialButton btnThemeLight;
-    private MaterialButton btnThemeDark;
     private TextView tvSettingsCurrentVersion;
     private TextView tvSettingsUpdateBadge;
     private TextView tvSettingsLastCheck;
@@ -230,78 +98,47 @@ public class MainActivity extends AppCompatActivity {
     private View btnPermAutostart;
     private View btnPermBatterySaver;
     private TextView tvShizukuStatus;
-    private TextView tvShizukuBadge;
     private MaterialButton btnShizukuGrantAuto;
     private MaterialButton btnShizukuOpen;
 
     private BroadcastReceiver batteryReceiver;
-    private final Handler batteryTickerHandler = new Handler(Looper.getMainLooper());
-    private Runnable batteryTickerRunnable;
-    private Runnable refreshGameFpsSheetState = null;
+    private GameToolsSheet gameTools;
     private Runnable refreshDnsSheetState;
     private Runnable refreshHzSheetState;
     private Runnable refreshBatteryAlertPermissionState;
-    private Runnable refreshNotificationSheetState;
+    private NotificationToolsSheet notificationTools;
     private boolean dnsApplying;
+    private boolean grantingSecureSettings;
 
-    private final Shizuku.OnRequestPermissionResultListener shizukuPermissionListener =
-            new Shizuku.OnRequestPermissionResultListener() {
-                @Override
-                public void onRequestPermissionResult(int requestCode, int grantResult) {
-                    if (requestCode == ShizukuHelper.SHIZUKU_REQ_CODE) {
-                        if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                            Toast.makeText(MainActivity.this, R.string.message_83254efbe7, Toast.LENGTH_SHORT).show();
-                        } else {
-                            Toast.makeText(MainActivity.this, R.string.message_78d0bb6782, Toast.LENGTH_SHORT).show();
-                        }
-                        if (refreshNotificationSheetState != null) refreshNotificationSheetState.run();
-                        updateShizukuDisplay();
-                        updateDeviceSpecsDisplay();
-                        updateToolsCardSummaries();
-                        if (refreshGameFpsSheetState != null) {
-                            refreshGameFpsSheetState.run();
-                        }
-                    }
-                }
-            };
+    private final Shizuku.OnRequestPermissionResultListener shizukuPermissionListener = (requestCode, grantResult) -> {
+        if (requestCode != ShizukuHelper.SHIZUKU_REQ_CODE) return;
+        Toast.makeText(this, grantResult == PackageManager.PERMISSION_GRANTED
+                ? R.string.message_83254efbe7 : R.string.message_78d0bb6782, Toast.LENGTH_SHORT).show();
+        refreshShizukuConnections();
+    };
 
     private final Shizuku.OnBinderReceivedListener shizukuBinderReceivedListener =
-            new Shizuku.OnBinderReceivedListener() {
-                @Override
-                public void onBinderReceived() {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (refreshNotificationSheetState != null) refreshNotificationSheetState.run();
-                            updateShizukuDisplay();
-                            updateDeviceSpecsDisplay();
-                            updateToolsCardSummaries();
-                            if (refreshGameFpsSheetState != null) {
-                                refreshGameFpsSheetState.run();
-                            }
-                        }
-                    });
-                }
-            };
+            () -> runOnUiThread(this::refreshShizukuConnections);
 
     private final Shizuku.OnBinderDeadListener shizukuBinderDeadListener =
-            new Shizuku.OnBinderDeadListener() {
-                @Override
-                public void onBinderDead() {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (refreshNotificationSheetState != null) refreshNotificationSheetState.run();
-                            updateShizukuDisplay();
-                            updateDeviceSpecsDisplay();
-                            updateToolsCardSummaries();
-                            if (refreshGameFpsSheetState != null) {
-                                refreshGameFpsSheetState.run();
-                            }
-                        }
-                    });
-                }
-            };
+            () -> runOnUiThread(this::refreshShizukuConnections);
+
+    private void refreshShizukuConnections() {
+        if (isFinishing() || isDestroyed()) return;
+        overview.refreshShizuku();
+        updateShizukuDisplay();
+        updateToolsCardSummaries();
+        refreshOpenSheets();
+        if (battery != null && navigation.selected() == R.id.nav_battery && resumed) battery.show(true);
+    }
+
+    private void refreshOpenSheets() {
+        if (refreshBatteryAlertPermissionState != null) refreshBatteryAlertPermissionState.run();
+        if (refreshDnsSheetState != null) refreshDnsSheetState.run();
+        if (refreshHzSheetState != null) refreshHzSheetState.run();
+        notificationTools.refresh();
+        gameTools.refresh();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -309,7 +146,6 @@ public class MainActivity extends AppCompatActivity {
         applyAppTheme(prefs.getAppThemeMode());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        app.cd.mitool.ui.FeatureCatalog.bind(this);
 
         // Cancel old legacy notification IDs from previous versions
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -318,19 +154,23 @@ public class MainActivity extends AppCompatActivity {
             nm.cancel(3003);
         }
 
-        setupWindowInsets();
-        initViews();
-        setupNavigation();
-        int activeTabId = savedInstanceState != null ? savedInstanceState.getInt("active_tab_id", R.id.nav_home) : R.id.nav_home;
-        if (bottomNav != null) {
-            bottomNav.setSelectedItemId(activeTabId);
-        }
-        setupDeviceSpecs();
-        setupToolsCards();
         SotHelper.ensureInitialized(this);
-        setupBatteryControls();
-        setupSettingsControls();
-        setupShizukuControls();
+        overview = new DeviceOverview(this, savedInstanceState != null
+                && savedInstanceState.getBoolean("device_details_expanded"));
+        navigation = new MainNavigation(this, () -> catalog.hideKeyboard(), () -> catalog.focusSearch(),
+                this::onDestinationSelected);
+        gameTools = new GameToolsSheet(this, prefs, () -> {
+            updateToolsCardSummaries();
+            updateDeviceSpecsDisplay();
+        });
+        notificationTools = new NotificationToolsSheet(this, this::updateToolsCardSummaries);
+        setupOverviewActions();
+        if (savedInstanceState != null) {
+            savedToolCategory = savedInstanceState.getInt("tool_category");
+            savedToolQuery = savedInstanceState.getString("tool_query", "");
+            batteryState = savedInstanceState.getBundle("battery_state");
+            navigation.select(savedInstanceState.getInt("active_tab_id", R.id.nav_home));
+        }
 
         try {
             Shizuku.addRequestPermissionResultListener(shizukuPermissionListener);
@@ -343,9 +183,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Auto check for updates from GitHub in background & schedule periodic alarm
         UpdateHelper.schedulePeriodicCheck(this);
-        UpdateHelper.checkForUpdate(this, false);
-
-        handleIncomingIntent(getIntent());
+        if (savedInstanceState == null) handleIncomingIntent(getIntent());
     }
 
     @Override
@@ -357,12 +195,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void handleIncomingIntent(Intent intent) {
         if (intent == null) return;
-        if (intent.getBooleanExtra("extra_open_battery_alert", false)) { bottomNav.setSelectedItemId(R.id.nav_tools); showBatteryAlertBottomSheet(); }
-        if (intent.getBooleanExtra("extra_open_memory", false)) { bottomNav.setSelectedItemId(R.id.nav_tools); showRamBottomSheet(); }
-        if (intent.getIntExtra("extra_tab_index", -1) == 1) {
-            if (bottomNav != null) {
-                bottomNav.setSelectedItemId(R.id.nav_battery);
-            }
+        if (intent.getBooleanExtra("extra_open_battery_alert", false)) {
+            navigation.select(R.id.nav_tools);
+            openFeature(FeatureCatalog.Feature.ALERTS);
+        } else if (intent.getBooleanExtra("extra_open_memory", false)) {
+            navigation.select(R.id.nav_tools);
+            openFeature(FeatureCatalog.Feature.MEMORY);
+        } else if (intent.getIntExtra("extra_tab_index", -1) == 1) {
+            navigation.select(R.id.nav_battery);
+            battery.openUsage();
         }
         if (intent.getBooleanExtra(UpdateHelper.EXTRA_OPEN_UPDATE_DIALOG, false)) {
             String tag = intent.getStringExtra(UpdateHelper.EXTRA_UPDATE_TAG);
@@ -374,137 +215,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void setupWindowInsets() {
-        View root = findViewById(R.id.main_root_container);
-        if (root != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(root, new OnApplyWindowInsetsListener() {
-                @NonNull
-                @Override
-                public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
-                    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                    v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-                    return WindowInsetsCompat.CONSUMED;
-                }
-            });
-        }
-    }
-
-    private void initViews() {
-        tabDeviceScroll = findViewById(R.id.tab_device_scroll);
-        tabToolsScroll = findViewById(R.id.tab_tools_scroll);
-        tabBatteryScroll = findViewById(R.id.tab_battery_scroll);
-        tabSettingsScroll = findViewById(R.id.tab_settings_scroll);
-        bottomNav = findViewById(R.id.bottom_navigation);
-
-        // Device Specs Views
-        tvDeviceModelHeader = findViewById(R.id.tv_device_model_header);
-        tvDeviceOsHeader = findViewById(R.id.tv_device_os_header);
-        tvDeviceShizukuBadge = findViewById(R.id.tv_device_shizuku_badge);
-        tvSpecModel = findViewById(R.id.tv_spec_model);
-        tvSpecCodename = findViewById(R.id.tv_spec_codename);
-        tvSpecBrand = findViewById(R.id.tv_spec_brand);
-        tvSpecOs = findViewById(R.id.tv_spec_os);
-        tvSpecAndroid = findViewById(R.id.tv_spec_android);
-        tvSpecSecurity = findViewById(R.id.tv_spec_security);
-        tvSpecCpuVendor = findViewById(R.id.tv_spec_cpu_vendor);
-        tvSpecCpuModel = findViewById(R.id.tv_spec_cpu_model);
-        tvSpecCpuPlatform = findViewById(R.id.tv_spec_cpu_platform);
-        tvSpecCpuCores = findViewById(R.id.tv_spec_cpu_cores);
-        tvSpecCpuArch = findViewById(R.id.tv_spec_cpu_arch);
-        tvSpecDisplaySize = findViewById(R.id.tv_spec_display_size);
-        tvSpecDisplayRes = findViewById(R.id.tv_spec_display_res);
-        tvSpecDisplayHz = findViewById(R.id.tv_spec_display_hz);
-        tvSpecDisplayDpi = findViewById(R.id.tv_spec_display_dpi);
-        tvSpecDisplayTech = findViewById(R.id.tv_spec_display_tech);
-        tvSpecRamText = findViewById(R.id.tv_spec_ram_text);
-        pbSpecRam = findViewById(R.id.pb_spec_ram);
-        tvSpecZramText = findViewById(R.id.tv_spec_zram_text);
-        pbSpecZram = findViewById(R.id.pb_spec_zram);
-        tvSpecStorageText = findViewById(R.id.tv_spec_storage_text);
-        tvSpecStorageSub = findViewById(R.id.tv_spec_storage_sub);
-        pbSpecStorage = findViewById(R.id.pb_spec_storage);
-        tvSpecBatteryPercent = findViewById(R.id.tv_spec_battery_percent);
-        tvSpecBatteryCapacity = findViewById(R.id.tv_spec_battery_capacity);
-        tvSpecBatteryCycles = findViewById(R.id.tv_spec_battery_cycles);
-        tvSpecBatteryTempVoltage = findViewById(R.id.tv_spec_battery_temp_voltage);
-        tvSpecBatteryHealth = findViewById(R.id.tv_spec_battery_health);
-
-        btnQuickGameMode = findViewById(R.id.btn_quick_game_mode);
-        btnQuickBoostRam = findViewById(R.id.btn_quick_boost_ram);
-        btnQuickDns = findViewById(R.id.btn_quick_dns);
-        btnQuickDebloat = findViewById(R.id.btn_quick_debloat);
-
-        // Grouped Feature Cards
-        cardToolHz = findViewById(R.id.card_tool_hz);
-        cardToolGameFps = findViewById(R.id.card_tool_game_fps);
-        cardToolDebloater = findViewById(R.id.card_tool_debloater);
-        cardToolPrivateDns = findViewById(R.id.card_tool_private_dns);
-        cardToolVolte = findViewById(R.id.card_tool_volte);
-        cardToolRam = findViewById(R.id.card_tool_ram);
-        cardToolClock = findViewById(R.id.card_tool_clock);
-        cardToolBatteryAlert = findViewById(R.id.card_tool_battery_alert);
-        cardToolMiuiUtils = findViewById(R.id.card_tool_miui_utils);
-        cardToolNotifFix = findViewById(R.id.card_tool_notif_fix);
-
-        tvToolHzSub = findViewById(R.id.tv_tool_hz_sub);
-        tvToolGameFpsSub = findViewById(R.id.tv_tool_game_fps_sub);
-        tvToolDebloaterSub = findViewById(R.id.tv_tool_debloater_sub);
-        tvToolPrivateDnsSub = findViewById(R.id.tv_tool_private_dns_sub);
-        tvToolVolteSub = findViewById(R.id.tv_tool_volte_sub);
-        tvToolRamSub = findViewById(R.id.tv_tool_ram_sub);
-        tvToolClockSub = findViewById(R.id.tv_tool_clock_sub);
-        tvToolBatteryAlertSub = findViewById(R.id.tv_tool_battery_alert_sub);
-        tvToolMiuiUtilsSub = findViewById(R.id.tv_tool_miui_utils_sub);
-        tvToolNotifFixSub = findViewById(R.id.tv_tool_notif_fix_sub);
-
-        // Battery Views
-        tvBatteryPercent = findViewById(R.id.tv_battery_percent);
-        tvBatteryPlugType = findViewById(R.id.tv_battery_plug_type);
-        tvChargeEta = findViewById(R.id.tv_charge_eta);
-        tvBatteryPower = findViewById(R.id.tv_battery_power);
-        tvBatteryTemp = findViewById(R.id.tv_battery_temp);
-        tvBatteryVoltage = findViewById(R.id.tv_battery_voltage);
-        tvBatteryDesignCapacity = findViewById(R.id.tv_battery_design_capacity);
-        tvBatteryActualCapacity = findViewById(R.id.tv_battery_actual_capacity);
-        tvBatteryCycleCount = findViewById(R.id.tv_battery_cycle_count);
-        btnOpenBatterySecretInfo = findViewById(R.id.btn_open_battery_secret_info);
-
-        // Charging Tester & Protocol Views
-        tvChargingProtocolBadge = findViewById(R.id.tv_charging_protocol_badge);
-        tvChargingCurrentLabel = findViewById(R.id.tv_charging_current_label);
-        tvChargingCurrentVal = findViewById(R.id.tv_charging_current_val);
-        btnTestCable = findViewById(R.id.btn_test_cable);
-        pbCableTest = findViewById(R.id.pb_cable_test);
-        layoutCableTestResult = findViewById(R.id.layout_cable_test_result);
-        tvCableRatingStars = findViewById(R.id.tv_cable_rating_stars);
-        tvCableRatingDesc = findViewById(R.id.tv_cable_rating_desc);
-        tvCableRatingMetrics = findViewById(R.id.tv_cable_rating_metrics);
-
-        // SOT & Battery Drain Views
-        tvSotDuration = findViewById(R.id.tv_sot_duration);
-        tvSotTotalUsed = findViewById(R.id.tv_sot_total_used);
-        tvSotUnplugInfo = findViewById(R.id.tv_sot_unplug_info);
-        tvSotEstimateScreenOn = findViewById(R.id.tv_sot_estimate_screen_on);
-        tvSotEstimateMixed = findViewById(R.id.tv_sot_estimate_mixed);
-        tvSotDrainRate = findViewById(R.id.tv_sot_drain_rate);
-        chartBatteryDrain = findViewById(R.id.chart_battery_drain);
-        tvDrainChartSummary = findViewById(R.id.tv_drain_chart_summary);
-        btnResetSot = findViewById(R.id.btn_reset_sot);
-        btnRefreshDrainApps = findViewById(R.id.btn_refresh_drain_apps);
-        btnDrainFilterUnplug = findViewById(R.id.btn_drain_filter_unplug);
-        btnDrainFilterToday = findViewById(R.id.btn_drain_filter_today);
-        layoutDrainPermNeeded = findViewById(R.id.layout_drain_perm_needed);
-        btnDrainGrantShizuku = findViewById(R.id.btn_drain_grant_shizuku);
-        btnDrainOpenSettings = findViewById(R.id.btn_drain_open_settings);
-        layoutDrainAppsContainer = findViewById(R.id.layout_drain_apps_container);
-        tvDrainAppsEmpty = findViewById(R.id.tv_drain_apps_empty);
-        tvDrainAppsSubtitle = findViewById(R.id.tv_drain_apps_subtitle);
-
+    private void initSettingsViews() {
         // Settings Views
-        tvThemeCurrentBadge = findViewById(R.id.tv_theme_current_badge);
-        btnThemeSystem = findViewById(R.id.btn_theme_system);
-        btnThemeLight = findViewById(R.id.btn_theme_light);
-        btnThemeDark = findViewById(R.id.btn_theme_dark);
         tvSettingsCurrentVersion = findViewById(R.id.tv_settings_current_version);
         tvSettingsUpdateBadge = findViewById(R.id.tv_settings_update_badge);
         tvSettingsLastCheck = findViewById(R.id.tv_settings_last_check);
@@ -514,336 +226,78 @@ public class MainActivity extends AppCompatActivity {
 
         // Shizuku Views
         tvShizukuStatus = findViewById(R.id.tv_shizuku_status);
-        tvShizukuBadge = findViewById(R.id.tv_shizuku_badge);
         btnShizukuGrantAuto = findViewById(R.id.btn_shizuku_grant_auto);
         btnShizukuOpen = findViewById(R.id.btn_shizuku_open);
 
         updateSettingsVersionDisplay();
     }
 
-    private void setupNavigation() {
-        bottomNav.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int id = item.getItemId();
-                stopBatteryRealtimeTicker();
-                if (id == R.id.nav_home) {
-                    tabDeviceScroll.setVisibility(View.VISIBLE);
-                    tabToolsScroll.setVisibility(View.GONE);
-                    tabBatteryScroll.setVisibility(View.GONE);
-                    tabSettingsScroll.setVisibility(View.GONE);
-                    updateDeviceSpecsDisplay();
-                    return true;
-                } else if (id == R.id.nav_tools) {
-                    tabDeviceScroll.setVisibility(View.GONE);
-                    tabToolsScroll.setVisibility(View.VISIBLE);
-                    tabBatteryScroll.setVisibility(View.GONE);
-                    tabSettingsScroll.setVisibility(View.GONE);
-                    updateToolsCardSummaries();
-                    return true;
-                } else if (id == R.id.nav_battery) {
-                    tabDeviceScroll.setVisibility(View.GONE);
-                    tabToolsScroll.setVisibility(View.GONE);
-                    tabBatteryScroll.setVisibility(View.VISIBLE);
-                    tabSettingsScroll.setVisibility(View.GONE);
-                    updateBatteryDisplay();
-                    loadBatteryDrainApps();
-                    startBatteryRealtimeTicker();
-                    return true;
-                } else if (id == R.id.nav_settings) {
-                    tabDeviceScroll.setVisibility(View.GONE);
-                    tabToolsScroll.setVisibility(View.GONE);
-                    tabBatteryScroll.setVisibility(View.GONE);
-                    tabSettingsScroll.setVisibility(View.VISIBLE);
-                    updateShizukuDisplay();
-                    return true;
-                }
-                return false;
+    private void onDestinationSelected(int destination) {
+        if (destination == R.id.nav_battery && battery == null) {
+            battery = new BatteryScreen(this, batteryState, this::showWidgetCustomizeDialog, this::showBatteryAlertBottomSheet);
+            batteryState = null;
+        }
+        if (battery != null) battery.show(resumed && destination == R.id.nav_battery);
+        if (destination == R.id.nav_home) overview.refresh();
+        if (destination == R.id.nav_tools) {
+            if (catalog == null) {
+                catalog = new FeatureCatalog(this, this::openFeature);
+                catalog.restoreSearch(FeatureCatalog.Category.values()[savedToolCategory], savedToolQuery);
             }
-        });
-    }
-
-    // =========================================================================
-    // TAB 1: DEVICE SPECS & DASHBOARD
-    // =========================================================================
-
-    private void setupDeviceSpecs() {
-        if (btnQuickGameMode != null) btnQuickGameMode.setOnClickListener(v -> showGameFpsBottomSheet());
-        if (btnQuickBoostRam != null) btnQuickBoostRam.setOnClickListener(v -> showHzBottomSheet());
-        if (btnQuickDns != null) btnQuickDns.setOnClickListener(v -> showPrivateDnsBottomSheet());
-        if (btnQuickDebloat != null) btnQuickDebloat.setOnClickListener(v -> showNotificationFixBottomSheet());
-        View btnQuickSecurity = findViewById(R.id.btn_quick_security_center);
-        if (btnQuickSecurity != null) btnQuickSecurity.setOnClickListener(v -> XiaomiHelper.openSecurityCenter(MainActivity.this));
-        View batteryCard = findViewById(R.id.card_overview_battery);
-        if (batteryCard != null) batteryCard.setOnClickListener(v -> bottomNav.setSelectedItemId(R.id.nav_battery));
-        if (tvDeviceShizukuBadge != null) tvDeviceShizukuBadge.setOnClickListener(v -> bottomNav.setSelectedItemId(R.id.nav_settings));
-        MaterialButton details = findViewById(R.id.btn_toggle_device_details);
-        details.setOnClickListener(v -> {
-            View panel = findViewById(R.id.layout_device_details);
-            boolean open = panel.getVisibility() != View.VISIBLE;
-            panel.setVisibility(open ? View.VISIBLE : View.GONE);
-            details.setText(open ? R.string.details_hide : R.string.details_show);
-        });
-        updateDeviceSpecsDisplay();
-    }
-
-    private void updateDeviceSpecsDisplay() {
-        if (tvDeviceModelHeader == null) return;
-        try {
-            // Model & OS
-            String model = DeviceInfoHelper.getDeviceMarketName();
-            String codename = DeviceInfoHelper.getDeviceCodename();
-            String os = DeviceInfoHelper.getOsVersionDisplay();
-            String androidVer = DeviceInfoHelper.getAndroidVersionDisplay();
-            String security = DeviceInfoHelper.getSecurityPatch();
-
-            tvDeviceModelHeader.setText(model);
-            tvDeviceOsHeader.setText(os + " • " + androidVer);
-
-            tvSpecModel.setText(model);
-            tvSpecCodename.setText(codename);
-            if (tvSpecBrand != null) {
-                String brand = Build.MANUFACTURER;
-                tvSpecBrand.setText(brand != null ? brand.toUpperCase(Locale.getDefault()) : "Xiaomi");
+            updateToolsCardSummaries();
+        }
+        if (destination == R.id.nav_settings) {
+            if (tvShizukuStatus == null) {
+                initSettingsViews();
+                setupSettingsControls();
+                setupShizukuControls();
             }
-            tvSpecOs.setText(os);
-            tvSpecAndroid.setText(androidVer);
-            tvSpecSecurity.setText(security);
-
-            // Shizuku badge
-            if (ShizukuHelper.hasShizukuPermission()) {
-                tvDeviceShizukuBadge.setText(R.string.copy_message_mainactivity_775a359);
-                tvDeviceShizukuBadge.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-            } else if (ShizukuHelper.isShizukuRunning()) {
-                tvDeviceShizukuBadge.setText(R.string.copy_message_mainactivity_eaaced0);
-                tvDeviceShizukuBadge.setTextColor(ContextCompat.getColor(this, R.color.neon_yellow));
-            } else {
-                tvDeviceShizukuBadge.setText(R.string.copy_message_mainactivity_686190c);
-                tvDeviceShizukuBadge.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
-            }
-
-            // CPU / SoC
-            if (tvSpecCpuVendor != null) {
-                tvSpecCpuVendor.setText(DeviceInfoHelper.getCpuVendor());
-            }
-            tvSpecCpuModel.setText(DeviceInfoHelper.getCpuModel());
-            if (tvSpecCpuPlatform != null) {
-                tvSpecCpuPlatform.setText(DeviceInfoHelper.getCpuPlatform());
-            }
-            tvSpecCpuCores.setText(DeviceInfoHelper.getCpuFrequencySummary());
-            tvSpecCpuArch.setText(DeviceInfoHelper.getCpuArchitecture());
-
-            // Display
-            DeviceInfoHelper.DisplayStats ds = DeviceInfoHelper.getDisplayStats(this);
-            if (tvSpecDisplaySize != null) {
-                tvSpecDisplaySize.setText(String.format(Locale.getDefault(), getString(R.string.message_0f5b5fc30d), ds.screenInches, ds.aspectRatio));
-            }
-            tvSpecDisplayRes.setText(ds.resolutionStandard);
-            tvSpecDisplayHz.setText(ds.refreshRate + " Hz (" + (ds.refreshRate > 60 ? "Mượt mà" : "Tiết kiệm pin") + ")");
-            tvSpecDisplayDpi.setText(ds.dpi + " DPI (Mật độ cao)");
-            if (tvSpecDisplayTech != null) {
-                tvSpecDisplayTech.setText(ds.displayTechnology);
-            }
-
-            // RAM & Storage
-            DeviceInfoHelper.MemoryStats ram = DeviceInfoHelper.getRamStats(this);
-            tvSpecRamText.setText(String.format(Locale.getDefault(), getString(R.string.message_57c7d8030e), ram.usedGb, ram.totalGb, ram.freeGb, ram.percentUsed));
-            pbSpecRam.setProgress(ram.percentUsed);
-
-            // ZRAM (Swap / Extension)
-            DeviceInfoHelper.ZramStats zram = DeviceInfoHelper.getZramStats();
-            if (tvSpecZramText != null && pbSpecZram != null) {
-                if (zram.isEnabled && zram.totalGb > 0) {
-                    tvSpecZramText.setText(String.format(Locale.getDefault(), getString(R.string.message_20245d5ec1), zram.usedGb, zram.totalGb, zram.percentUsed));
-                    pbSpecZram.setProgress(zram.percentUsed);
-                } else {
-                    tvSpecZramText.setText(R.string.copy_message_mainactivity_48458e4);
-                    pbSpecZram.setProgress(0);
-                }
-            }
-
-            // ROM Storage
-            DeviceInfoHelper.MemoryStats rom = DeviceInfoHelper.getInternalStorageStats();
-            tvSpecStorageText.setText(String.format(Locale.getDefault(), getString(R.string.message_746f383fc5), rom.usedGb, rom.totalGb));
-            if (tvSpecStorageSub != null) {
-                tvSpecStorageSub.setText(String.format(Locale.getDefault(), getString(R.string.message_4921cf7858), rom.freeGb, rom.percentUsed));
-            }
-            pbSpecStorage.setProgress(rom.percentUsed);
-
-            // Battery Overview
-            BatteryHelper.BatteryInfo bInfo = BatteryHelper.getBatteryInfo(this);
-        TextView overview = findViewById(R.id.tv_overview_battery);
-        if (overview != null) overview.setText(String.format(Locale.getDefault(), getString(R.string.message_5c7d8ca384), bInfo.level, bInfo.temperature));
-            BatteryHelper.BatteryCapacityData bCap = BatteryHelper.getBatteryCapacityData(this);
-
-            tvSpecBatteryPercent.setText(bInfo.level + "% (" + (bInfo.isCharging ? bInfo.plugTypeName : "Đang dùng pin") + ")");
-
-            if (tvSpecBatteryCapacity != null) {
-                tvSpecBatteryCapacity.setText(bCap.designMah > 0 ? bCap.designMah + " mAh (thiết kế)" : "Thiết bị chưa cung cấp dung lượng thiết kế");
-            }
-            if (tvSpecBatteryCycles != null) {
-                if (bCap.cycleCount >= 0) {
-                    tvSpecBatteryCycles.setText(bCap.cycleCount + " Chu kỳ sạc");
-                } else {
-                    tvSpecBatteryCycles.setText(R.string.copy_message_mainactivity_5c35654);
-                }
-            }
-
-            tvSpecBatteryTempVoltage.setText(String.format(Locale.getDefault(), getString(R.string.message_30f6ffc400), bInfo.temperature, bInfo.voltageMv / 1000.0f));
-            tvSpecBatteryHealth.setText(bCap.healthDescription);
-        } catch (Throwable t) {
-            android.util.Log.e("MiTool", "Error updating device specs display: " + t.getMessage(), t);
+            updateShizukuDisplay();
+            updateSettingsVersionDisplay();
         }
     }
 
-    // =========================================================================
-    // TAB 2: GROUPED FEATURE CARDS & BOTTOM SHEETS
-    // =========================================================================
-
-    private void openTool(Runnable open) {
-        View input = findViewById(R.id.et_tool_search);
-        android.view.inputmethod.InputMethodManager keyboard = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-        if (keyboard != null) keyboard.hideSoftInputFromWindow(input.getWindowToken(), 0);
-        input.clearFocus();
-        open.run();
+    private void setupOverviewActions() {
+        bindQuickAction(R.id.btn_quick_game_mode, FeatureCatalog.Feature.GAMING);
+        bindQuickAction(R.id.btn_quick_hz, FeatureCatalog.Feature.REFRESH_RATE);
+        bindQuickAction(R.id.btn_quick_dns, FeatureCatalog.Feature.DNS);
+        bindQuickAction(R.id.btn_quick_notifications, FeatureCatalog.Feature.NOTIFICATIONS);
+        bindQuickAction(R.id.card_overview_memory, FeatureCatalog.Feature.MEMORY);
+        findViewById(R.id.btn_quick_security_center)
+                .setOnClickListener(v -> XiaomiHelper.openSecurityCenter(this));
+        findViewById(R.id.btn_all_tools).setOnClickListener(v -> navigation.select(R.id.nav_tools));
+        findViewById(R.id.card_overview_battery).setOnClickListener(v -> {
+            navigation.select(R.id.nav_battery);
+            battery.openCurrentBattery();
+        });
+        findViewById(R.id.tv_device_shizuku_badge).setOnClickListener(v -> navigation.select(R.id.nav_settings));
     }
 
-    private void setupToolsCards() {
-        if (cardToolHz != null) cardToolHz.setOnClickListener(v -> openTool(() -> showHzBottomSheet()));
-        if (cardToolGameFps != null) cardToolGameFps.setOnClickListener(v -> openTool(() -> showGameFpsBottomSheet()));
-        if (cardToolDebloater != null) cardToolDebloater.setOnClickListener(v -> openTool(() -> showDebloaterDialog()));
-        if (cardToolPrivateDns != null) cardToolPrivateDns.setOnClickListener(v -> openTool(() -> showPrivateDnsBottomSheet()));
-        if (cardToolVolte != null) cardToolVolte.setOnClickListener(v -> openTool(() -> showVoLteBottomSheet()));
-        if (cardToolRam != null) cardToolRam.setOnClickListener(v -> openTool(() -> showRamBottomSheet()));
-        if (cardToolClock != null) cardToolClock.setOnClickListener(v -> openTool(() -> showClockBottomSheet()));
-        if (cardToolBatteryAlert != null) cardToolBatteryAlert.setOnClickListener(v -> openTool(() -> showBatteryAlertBottomSheet()));
-        if (cardToolMiuiUtils != null) cardToolMiuiUtils.setOnClickListener(v -> openTool(() -> showMiuiUtilsBottomSheet()));
-        if (cardToolNotifFix != null) cardToolNotifFix.setOnClickListener(v -> openTool(() -> showNotificationFixBottomSheet()));
+    private void bindQuickAction(int viewId, FeatureCatalog.Feature feature) {
+        findViewById(viewId).setOnClickListener(v -> openFeature(feature));
+    }
 
-        updateToolsCardSummaries();
+    private void openFeature(FeatureCatalog.Feature feature) {
+        switch (feature) {
+            case GAMING -> gameTools.show();
+            case MEMORY -> showRamBottomSheet();
+            case ALERTS -> showBatteryAlertBottomSheet();
+            case NOTIFICATIONS -> notificationTools.show();
+            case DNS -> showPrivateDnsBottomSheet();
+            case CALLS -> showVoLteBottomSheet();
+            case REFRESH_RATE -> showHzBottomSheet();
+            case CLOCK -> showClockBottomSheet();
+            case SYSTEM_SHORTCUTS -> showMiuiUtilsBottomSheet();
+            case PACKAGES -> showDebloaterDialog();
+        }
     }
 
     private void updateToolsCardSummaries() {
-        // Hz Card
-        if (tvToolHzSub != null) {
-            int currentHz = RefreshRateHelper.getCurrentRefreshRate(this);
-            int targetHz = prefs.getTargetRefreshRate();
-            if (targetHz == 0) {
-                tvToolHzSub.setText(getString(R.string.summary_hz_system, currentHz));
-                tvToolHzSub.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            } else {
-                tvToolHzSub.setText(getString(R.string.summary_hz_selected, targetHz, currentHz));
-                tvToolHzSub.setTextColor(ContextCompat.getColor(this, R.color.neon_cyan));
-            }
-        }
+        if (!isDestroyed() && catalog != null && navigation.selected() == R.id.nav_tools) catalog.refreshSummaries(prefs);
+    }
 
-        // Game FPS & Thermal Card
-        if (tvToolGameFpsSub != null) {
-            GamingFpsHelper.JoyoseStatus joyose = GamingFpsHelper.checkJoyoseStatus(this);
-            String targetPkg = GamingFpsHelper.resolveTargetGamePackage(this);
-            app.cd.mitool.util.GameThermalPolicy.WorkloadProfile workload =
-                    app.cd.mitool.util.GameThermalPolicy.classifyWorkload(targetPkg);
-            if (joyose == GamingFpsHelper.JoyoseStatus.DISABLED_UNLOCKED) {
-                tvToolGameFpsSub.setText("Joyose đang tắt (mở trần FPS, dễ nóng) · " + app.cd.mitool.util.GameThermalPolicy.workloadLabel(workload));
-                tvToolGameFpsSub.setTextColor(ContextCompat.getColor(this, R.color.mi_orange));
-            } else {
-                String presetLabel = app.cd.mitool.util.GameThermalPolicy.Preset.BALANCED_90.name().equals(prefs.getGameOptPreset())
-                        ? "90 FPS" : (app.cd.mitool.util.GameThermalPolicy.Preset.CUSTOM.name().equals(prefs.getGameOptPreset()) ? "Tùy chỉnh" : "60 FPS mát");
-                tvToolGameFpsSub.setText("Chống nóng (" + presetLabel + ") · " + app.cd.mitool.util.GameThermalPolicy.workloadLabel(workload) + " · Giữ Joyose");
-                tvToolGameFpsSub.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-            }
-        }
-
-        // Debloater Card
-        if (tvToolDebloaterSub != null) {
-            int installed = 0;
-            int frozen = 0;
-            for (DebloatHelper.BloatwareApp app : DebloatHelper.SAFE_BLOATWARE_LIST) {
-                if (DebloatHelper.isInstalled(this, app.pkg)) {
-                    installed++;
-                    if (DebloatHelper.isFrozen(this, app.pkg)) frozen++;
-                }
-            }
-            if (frozen > 0) {
-                tvToolDebloaterSub.setText(getString(R.string.summary_packages_frozen, frozen, installed));
-                tvToolDebloaterSub.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-            } else {
-                tvToolDebloaterSub.setText(getString(R.string.summary_packages_available, installed));
-                tvToolDebloaterSub.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            }
-        }
-
-        // Private DNS Card
-        if (tvToolPrivateDnsSub != null) {
-            String mode = PrivateDnsHelper.getCurrentDnsMode(this);
-            String spec = PrivateDnsHelper.getCurrentDnsSpecifier(this);
-            if (PrivateDnsHelper.MODE_HOSTNAME.equalsIgnoreCase(mode) && !spec.isEmpty()) {
-                String label = spec;
-                if (PrivateDnsHelper.DNS_ADGUARD.equalsIgnoreCase(spec) || PrivateDnsHelper.DNS_ADGUARD_ALT.equalsIgnoreCase(spec)) {
-                    label = "AdGuard DNS (Chặn QC)";
-                } else if (PrivateDnsHelper.DNS_CLOUDFLARE_FAMILY.equalsIgnoreCase(spec)) {
-                    label = "Cloudflare Family (Chặn 18+)";
-                } else if (PrivateDnsHelper.DNS_CLOUDFLARE.equalsIgnoreCase(spec) || PrivateDnsHelper.DNS_CLOUDFLARE_ALT.equalsIgnoreCase(spec)) {
-                    label = "Cloudflare 1.1.1.1";
-                } else if (PrivateDnsHelper.DNS_CLOUDFLARE_SECURITY.equalsIgnoreCase(spec)) {
-                    label = "Cloudflare Security (Chặn độc)";
-                } else if (PrivateDnsHelper.DNS_GOOGLE.equalsIgnoreCase(spec)) {
-                    label = "Google DNS";
-                } else if (PrivateDnsHelper.DNS_QUAD9.equalsIgnoreCase(spec)) {
-                    label = "Quad9 DNS (Bảo mật)";
-                }
-                tvToolPrivateDnsSub.setText(getString(R.string.summary_dns_configured, label));
-                tvToolPrivateDnsSub.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-            } else if (PrivateDnsHelper.MODE_OFF.equalsIgnoreCase(mode)) {
-                tvToolPrivateDnsSub.setText(R.string.copy_message_mainactivity_2e79cfe);
-                tvToolPrivateDnsSub.setTextColor(ContextCompat.getColor(this, R.color.neon_red));
-            } else {
-                tvToolPrivateDnsSub.setText(R.string.copy_message_mainactivity_24a63f5);
-                tvToolPrivateDnsSub.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            }
-        }
-
-        // RAM Card
-        if (tvToolRamSub != null) {
-            DeviceInfoHelper.MemoryStats ram = DeviceInfoHelper.getRamStats(this);
-            tvToolRamSub.setText(String.format(Locale.getDefault(), getString(R.string.message_d66a43c101), ram.usedGb, ram.totalGb, ram.percentUsed));
-        }
-
-        // Clock Card
-        if (tvToolClockSub != null) {
-            boolean notif = prefs.isNotifClockEnabled();
-            boolean floatClock = prefs.isFloatingClockEnabled();
-            if (notif && floatClock) {
-                tvToolClockSub.setText(R.string.copy_message_mainactivity_2fc4691);
-            } else if (notif) {
-                tvToolClockSub.setText(R.string.copy_message_mainactivity_d26bc7a);
-            } else if (floatClock) {
-                tvToolClockSub.setText(R.string.copy_message_mainactivity_20e430c);
-            } else {
-                tvToolClockSub.setText(R.string.copy_message_mainactivity_a124911);
-            }
-        }
-
-        // Battery Alert Card
-        if (tvToolBatteryAlertSub != null) {
-            int count = (prefs.isLockscreenNotifEnabled() ? 1 : 0) + (prefs.isLockscreenAmbientEnabled() ? 1 : 0);
-            app.cd.mitool.util.AlertAudioSettings audio = new app.cd.mitool.util.AlertAudioSettings(this);
-            for (int event = 0; event < 5; event++) if (audio.mode(event) != 0) count++;
-            tvToolBatteryAlertSub.setText(count > 0 ? getString(R.string.summary_alert_count, count) : getString(R.string.summary_alert_off));
-            tvToolBatteryAlertSub.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-        }
-
-        // Notification Fixer Card
-        if (tvToolNotifFixSub != null) {
-            long lastFix = prefs.getNotifFixLastApplied();
-            if (lastFix > 0) {
-                tvToolNotifFixSub.setText(R.string.copy_message_mainactivity_6f422b1);
-                tvToolNotifFixSub.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-            } else {
-                tvToolNotifFixSub.setText(R.string.copy_message_mainactivity_b35523e);
-                tvToolNotifFixSub.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            }
-        }
+    private void updateDeviceSpecsDisplay() {
+        if (!isDestroyed() && navigation.selected() == R.id.nav_home) overview.refresh();
     }
 
     private void configureBottomSheet(BottomSheetDialog bs) {
@@ -1052,7 +506,6 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    // --- BottomSheet 2: Game 120 FPS ---
     private void confirmChange(String title, String message, String action, Runnable apply) {
         if (isFinishing() || isDestroyed()) return;
         new MaterialAlertDialogBuilder(this).setTitle(title).setMessage(message)
@@ -1060,758 +513,6 @@ public class MainActivity extends AppCompatActivity {
                 .setPositiveButton(action, (dialog, which) -> apply.run()).show();
     }
 
-    private void bindExpandableSection(MaterialButton toggleButton, View contentView, int showRes, int hideRes) {
-        if (toggleButton == null || contentView == null) return;
-        toggleButton.setOnClickListener(v -> {
-            boolean expanding = contentView.getVisibility() != View.VISIBLE;
-            contentView.setVisibility(expanding ? View.VISIBLE : View.GONE);
-            toggleButton.setText(expanding ? hideRes : showRes);
-        });
-    }
-
-    private void showGameFpsBottomSheet() {
-        BottomSheetDialog bs = new BottomSheetDialog(this);
-        View view = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_game_fps, null);
-        bs.setContentView(view);
-        configureBottomSheet(bs);
-
-        TextView tvStatus = view.findViewById(R.id.bs_tv_joyose_status);
-        TextView tvShizukuStatus = view.findViewById(R.id.bs_tv_shizuku_status);
-        TextView tvScreenHzStatus = view.findViewById(R.id.bs_tv_screen_hz_status);
-        MaterialButton btnShizukuAction = view.findViewById(R.id.bs_btn_shizuku_action);
-        MaterialButton btnAutoUnlock = view.findViewById(R.id.bs_btn_auto_unlock_120);
-        MaterialButton btnAutoRestore = view.findViewById(R.id.bs_btn_auto_restore_joyose);
-        MaterialButton btnStep1Shizuku = view.findViewById(R.id.bs_btn_step1_shizuku);
-        MaterialButton btnDisableJoyose = view.findViewById(R.id.bs_btn_copy_disable_joyose);
-        MaterialButton btnEnableJoyose = view.findViewById(R.id.bs_btn_copy_enable_joyose);
-        MaterialButton btnClearPk = view.findViewById(R.id.bs_btn_clear_powerkeeper);
-        MaterialButton btnClearPkManual = view.findViewById(R.id.bs_btn_clear_pk_manual);
-        MaterialButton btnAov = view.findViewById(R.id.bs_btn_launch_aov);
-
-        Runnable updateFpsSheetDisplay = () -> {
-            // 1. Shizuku Status
-            if (tvShizukuStatus != null) {
-                if (ShizukuHelper.hasShizukuPermission()) {
-                    tvShizukuStatus.setText(R.string.copy_message_mainactivity_56cb3a2);
-                    tvShizukuStatus.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_green));
-                    if (btnShizukuAction != null) {
-                        btnShizukuAction.setVisibility(View.GONE);
-                    }
-                    if (btnStep1Shizuku != null) {
-                        btnStep1Shizuku.setText(R.string.copy_message_mainactivity_02a192f);
-                        btnStep1Shizuku.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_green));
-                    }
-                } else if (ShizukuHelper.isShizukuRunning()) {
-                    tvShizukuStatus.setText(R.string.copy_message_mainactivity_08f7af5);
-                    tvShizukuStatus.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.mi_orange));
-                    if (btnShizukuAction != null) {
-                        btnShizukuAction.setVisibility(View.VISIBLE);
-                        btnShizukuAction.setText(R.string.copy_bottom_sheet_game_fps_bs_btn_shizu_a973201);
-                        btnShizukuAction.setOnClickListener(v -> ShizukuHelper.requestShizukuPermission(MainActivity.this));
-                    }
-                    if (btnStep1Shizuku != null) {
-                        btnStep1Shizuku.setText(R.string.copy_message_mainactivity_c18218b);
-                        btnStep1Shizuku.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.mi_orange));
-                    }
-                } else {
-                    tvShizukuStatus.setText(R.string.copy_message_mainactivity_acf5220);
-                    tvShizukuStatus.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_red));
-                    if (btnShizukuAction != null) {
-                        btnShizukuAction.setVisibility(View.VISIBLE);
-                        btnShizukuAction.setText(ShizukuHelper.isShizukuInstalled(MainActivity.this) ? "🚀 Mở Shizuku" : "📥 Tải Shizuku");
-                        btnShizukuAction.setOnClickListener(v -> {
-                            if (ShizukuHelper.isShizukuInstalled(MainActivity.this)) {
-                                ShizukuHelper.openShizukuApp(MainActivity.this);
-                            } else {
-                                ShizukuHelper.openShizukuDownload(MainActivity.this);
-                            }
-                        });
-                    }
-                    if (btnStep1Shizuku != null) {
-                        btnStep1Shizuku.setText(ShizukuHelper.isShizukuInstalled(MainActivity.this) ? "🚀 Khởi chạy Shizuku" : "📥 Tải Shizuku");
-                        btnStep1Shizuku.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_cyan));
-                    }
-                }
-            }
-
-            // 2. Joyose Status
-            if (tvStatus != null) {
-                GamingFpsHelper.JoyoseStatus joyoseStatus = GamingFpsHelper.checkJoyoseStatus(MainActivity.this);
-                if (joyoseStatus == GamingFpsHelper.JoyoseStatus.DISABLED_UNLOCKED) {
-                    tvStatus.setText(R.string.copy_message_mainactivity_27168af);
-                    tvStatus.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_green));
-                } else if (joyoseStatus == GamingFpsHelper.JoyoseStatus.ACTIVE_LOCKED) {
-                    tvStatus.setText(R.string.copy_message_mainactivity_6759b0d);
-                    tvStatus.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.mi_orange));
-                } else {
-                    tvStatus.setText(R.string.copy_message_mainactivity_50e8ff6);
-                    tvStatus.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_cyan));
-                }
-            }
-
-            // 3. Screen Refresh Rate
-            if (tvScreenHzStatus != null) {
-                int curHz = RefreshRateHelper.getCurrentRefreshRate(MainActivity.this);
-                tvScreenHzStatus.setText("Màn hình: " + curHz + " Hz");
-            }
-        };
-
-        final Runnable[] refreshThermalUi = {null};
-        Runnable refreshAllSheetState = () -> {
-            updateFpsSheetDisplay.run();
-            if (refreshThermalUi[0] != null) refreshThermalUi[0].run();
-        };
-
-        refreshThermalUi[0] = app.cd.mitool.ui.GameThermalUi.bind(MainActivity.this, view, () -> {
-            updateFpsSheetDisplay.run();
-            updateToolsCardSummaries();
-            updateDeviceSpecsDisplay();
-        });
-
-        refreshGameFpsSheetState = refreshAllSheetState;
-        bs.setOnDismissListener(dialog -> refreshGameFpsSheetState = null);
-        updateFpsSheetDisplay.run();
-
-        // 1-Tap Auto Unlock 120 FPS (Unrestricted - may increase heat)
-        if (btnAutoUnlock != null) {
-            btnAutoUnlock.setOnClickListener(v -> confirmChange("Xóa dữ liệu Pin và Hiệu suất?", "Thao tác sẽ tắt Joyose (gỡ kiểm soát nhiệt của Xiaomi) và xóa dữ liệu ứng dụng Pin và Hiệu suất. Chơi Liên Quân khi tắt Joyose có thể gây nóng máy nhanh và tụt FPS khi quá nhiệt. Bật lại Joyose không phục hồi dữ liệu đã xóa.", "Tắt Joyose và xóa dữ liệu", () -> {
-                btnAutoUnlock.setEnabled(false);
-                btnAutoUnlock.setText(R.string.copy_message_mainactivity_09dba51);
-                GamingFpsHelper.autoUnlock120Fps(MainActivity.this, (success, message) -> {
-                    btnAutoUnlock.setEnabled(true);
-                    btnAutoUnlock.setText(R.string.copy_message_mainactivity_9d3cb73);
-                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
-                    updateFpsSheetDisplay.run();
-                    updateToolsCardSummaries();
-                    updateDeviceSpecsDisplay();
-                    if (success) {
-                        showPostUnlockSuccessDialog();
-                    }
-                });
-            }));
-        }
-
-        // 1-Tap Auto Restore Joyose
-        if (btnAutoRestore != null) {
-            btnAutoRestore.setOnClickListener(v -> {
-                btnAutoRestore.setEnabled(false);
-                btnAutoRestore.setText(R.string.copy_message_mainactivity_594801d);
-                GamingFpsHelper.autoRestoreJoyose(MainActivity.this, (success, message) -> {
-                    btnAutoRestore.setEnabled(true);
-                    btnAutoRestore.setText(R.string.copy_message_mainactivity_2157d19);
-                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
-                    updateFpsSheetDisplay.run();
-                    updateToolsCardSummaries();
-                    updateDeviceSpecsDisplay();
-                });
-            });
-        }
-
-        // Step 1: Shizuku
-        if (btnStep1Shizuku != null) {
-            btnStep1Shizuku.setOnClickListener(v -> {
-                if (ShizukuHelper.hasShizukuPermission()) {
-                    Toast.makeText(MainActivity.this, R.string.message_afc322642c, Toast.LENGTH_SHORT).show();
-                } else if (ShizukuHelper.isShizukuRunning()) {
-                    ShizukuHelper.requestShizukuPermission(MainActivity.this);
-                } else if (ShizukuHelper.isShizukuInstalled(MainActivity.this)) {
-                    ShizukuHelper.openShizukuApp(MainActivity.this);
-                } else {
-                    ShizukuHelper.openShizukuDownload(MainActivity.this);
-                }
-            });
-        }
-
-        // Step 2: Disable / Enable Joyose
-        if (btnDisableJoyose != null) {
-            btnDisableJoyose.setOnClickListener(v -> confirmChange("Tắt dịch vụ Joyose?", "Thay đổi có thể ảnh hưởng quản lý trò chơi và hiệu năng của ROM. Bạn có thể bật lại dịch vụ sau đó.", "Tắt Joyose", () -> {
-                GamingFpsHelper.disableJoyose(MainActivity.this, (success, message) -> {
-                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
-                    updateFpsSheetDisplay.run();
-                    updateToolsCardSummaries();
-                    updateDeviceSpecsDisplay();
-                });
-            }));
-        }
-
-        if (btnEnableJoyose != null) {
-            btnEnableJoyose.setOnClickListener(v -> {
-                GamingFpsHelper.enableJoyose(MainActivity.this, (success, message) -> {
-                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
-                    updateFpsSheetDisplay.run();
-                    updateToolsCardSummaries();
-                    updateDeviceSpecsDisplay();
-                });
-            });
-        }
-
-        // Step 3: Clear PowerKeeper (Shizuku 1-tap or App Settings)
-        if (btnClearPk != null) {
-            btnClearPk.setOnClickListener(v -> confirmChange("Xóa dữ liệu Pin và Hiệu suất?", "Dữ liệu và tùy chỉnh của ứng dụng này sẽ bị xóa. Mi Tool không có bản sao để khôi phục.", "Xóa dữ liệu", () -> {
-                GamingFpsHelper.clearPowerKeeper(MainActivity.this, (success, message) -> {
-                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
-                });
-            }));
-        }
-
-        if (btnClearPkManual != null) {
-            btnClearPkManual.setOnClickListener(v -> {
-                GamingFpsHelper.openPowerKeeperAppInfo(MainActivity.this);
-            });
-        }
-
-        // Step 4: Launch Game
-        if (btnAov != null) {
-            btnAov.setOnClickListener(v -> {
-                boolean launched = GamingFpsHelper.launchLienQuanMobile(MainActivity.this);
-                if (!launched) {
-                    Toast.makeText(MainActivity.this, R.string.message_e0bf52937b, Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        // Collapsible advanced sections to keep sheet clean
-        bindExpandableSection(
-                view.findViewById(R.id.bs_btn_toggle_hud_custom),
-                view.findViewById(R.id.bs_layout_hud_customization),
-                R.string.game_thermal_hud_customize_show,
-                R.string.game_thermal_hud_customize_hide
-        );
-        bindExpandableSection(
-                view.findViewById(R.id.bs_btn_toggle_manual_steps),
-                view.findViewById(R.id.bs_layout_manual_steps),
-                R.string.game_thermal_manual_show,
-                R.string.game_thermal_manual_hide
-        );
-
-        // Mini Game HUD controls
-        MaterialSwitch switchGameHud = view.findViewById(R.id.bs_switch_game_hud);
-        MaterialButton btnAddHudTile = view.findViewById(R.id.bs_btn_add_hud_qs_tile);
-
-        final boolean[] isUpdatingHudSwitch = {false};
-
-        Runnable syncHudSwitchState = () -> {
-            isUpdatingHudSwitch[0] = true;
-            boolean enabled = prefs.isGameHudEnabled();
-            if (switchGameHud != null) switchGameHud.setChecked(enabled);
-            isUpdatingHudSwitch[0] = false;
-        };
-
-        if (switchGameHud != null) {
-            switchGameHud.setChecked(prefs.isGameHudEnabled());
-            switchGameHud.setOnCheckedChangeListener((btn, isChecked) -> {
-                if (isUpdatingHudSwitch[0]) return;
-                if (isChecked) {
-                    ensureGameHudPermissionAndStart(() -> {
-                        syncHudSwitchState.run();
-                        Toast.makeText(MainActivity.this, R.string.message_e642e9cac1, Toast.LENGTH_SHORT).show();
-                    });
-                } else {
-                    prefs.setGameHudEnabled(false);
-                    stopFloatingGameHudService();
-                    syncHudSwitchState.run();
-                    Toast.makeText(MainActivity.this, R.string.message_84696a9c8b, Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        if (btnAddHudTile != null) {
-            btnAddHudTile.setOnClickListener(v -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    StatusBarManager sbm = getSystemService(StatusBarManager.class);
-                    if (sbm != null) {
-                        sbm.requestAddTileService(
-                                new ComponentName(MainActivity.this, GameHudTileService.class),
-                                getString(R.string.tile_game_hud_label),
-                                Icon.createWithResource(MainActivity.this, R.drawable.ic_gamepad),
-                                getMainExecutor(),
-                                result -> Toast.makeText(MainActivity.this,
-                                        result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ? "Đã thêm phím Game HUD thành công!" : "Đã hủy hoặc phím đã có sẵn",
-                                        Toast.LENGTH_SHORT).show()
-                        );
-                        return;
-                    }
-                }
-                Toast.makeText(MainActivity.this, R.string.message_b52ccc075c, Toast.LENGTH_LONG).show();
-            });
-        }
-
-        // --- HUD Customization Controls (Scale, Opacity, Metrics) ---
-        TextView tvScaleVal = view.findViewById(R.id.bs_tv_hud_scale_val);
-        SeekBar sbScale = view.findViewById(R.id.bs_sb_hud_scale);
-        MaterialButton btnScaleSmall = view.findViewById(R.id.bs_btn_scale_small);
-        MaterialButton btnScaleStandard = view.findViewById(R.id.bs_btn_scale_standard);
-        MaterialButton btnScaleLarge = view.findViewById(R.id.bs_btn_scale_large);
-
-        MaterialSwitch swHudFps = view.findViewById(R.id.bs_switch_hud_fps);
-        MaterialSwitch swHudTemp = view.findViewById(R.id.bs_switch_hud_temp);
-        MaterialSwitch swHudCpu = view.findViewById(R.id.bs_switch_hud_cpu);
-        MaterialSwitch swHudRam = view.findViewById(R.id.bs_switch_hud_ram);
-        MaterialSwitch swHudPower = view.findViewById(R.id.bs_switch_hud_power);
-
-        // 1. Scale
-        int currentScale = prefs.getGameHudScale();
-        if (tvScaleVal != null) {
-            tvScaleVal.setText(currentScale + "%" + (currentScale == 100 ? " (Chuẩn)" : ""));
-        }
-        if (sbScale != null) {
-            sbScale.setProgress(Math.max(0, Math.min(70, currentScale - 70)));
-            sbScale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                @Override
-                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                    int scale = 70 + progress;
-                    if (tvScaleVal != null) {
-                        tvScaleVal.setText(scale + "%" + (scale == 100 ? " (Chuẩn)" : ""));
-                    }
-                    if (fromUser) {
-                        prefs.setGameHudScale(scale);
-                        reloadGameHudSettings();
-                    }
-                }
-                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-                @Override public void onStopTrackingTouch(SeekBar seekBar) {}
-            });
-        }
-
-        if (btnScaleSmall != null) {
-            btnScaleSmall.setOnClickListener(v -> {
-                prefs.setGameHudScale(80);
-                if (sbScale != null) sbScale.setProgress(10);
-                if (tvScaleVal != null) tvScaleVal.setText(R.string.copy_message_mainactivity_81007b4);
-                reloadGameHudSettings();
-            });
-        }
-        if (btnScaleStandard != null) {
-            btnScaleStandard.setOnClickListener(v -> {
-                prefs.setGameHudScale(100);
-                if (sbScale != null) sbScale.setProgress(30);
-                if (tvScaleVal != null) tvScaleVal.setText(R.string.copy_bottom_sheet_game_fps_bs_tv_hud_sc_77c6cd9);
-                reloadGameHudSettings();
-            });
-        }
-        if (btnScaleLarge != null) {
-            btnScaleLarge.setOnClickListener(v -> {
-                prefs.setGameHudScale(120);
-                if (sbScale != null) sbScale.setProgress(50);
-                if (tvScaleVal != null) tvScaleVal.setText(R.string.copy_message_mainactivity_8cb1b2b);
-                reloadGameHudSettings();
-            });
-        }
-
-        // 2. Background Opacity (Nền HUD độc lập)
-        TextView tvBgOpacityVal = view.findViewById(R.id.bs_tv_hud_bg_opacity_val);
-        SeekBar sbBgOpacity = view.findViewById(R.id.bs_sb_hud_bg_opacity);
-        MaterialButton btnBgTransparent = view.findViewById(R.id.bs_btn_bg_transparent);
-        MaterialButton btnBgGlass = view.findViewById(R.id.bs_btn_bg_glass);
-        MaterialButton btnBgDark = view.findViewById(R.id.bs_btn_bg_dark);
-
-        int currentBgOpacity = prefs.getGameHudBgOpacity();
-        if (tvBgOpacityVal != null) {
-            String label = currentBgOpacity == 0 ? " (Không nền)" : (currentBgOpacity <= 50 ? " (Kính mờ)" : " (Đậm)");
-            tvBgOpacityVal.setText(currentBgOpacity + "%" + label);
-        }
-        if (sbBgOpacity != null) {
-            sbBgOpacity.setProgress(Math.max(0, Math.min(100, currentBgOpacity)));
-            sbBgOpacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                @Override
-                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                    if (tvBgOpacityVal != null) {
-                        String label = progress == 0 ? " (Không nền)" : (progress <= 50 ? " (Kính mờ)" : " (Đậm)");
-                        tvBgOpacityVal.setText(progress + "%" + label);
-                    }
-                    if (fromUser) {
-                        prefs.setGameHudBgOpacity(progress);
-                        reloadGameHudSettings();
-                    }
-                }
-                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-                @Override public void onStopTrackingTouch(SeekBar seekBar) {}
-            });
-        }
-
-        if (btnBgTransparent != null) {
-            btnBgTransparent.setOnClickListener(v -> {
-                prefs.setGameHudBgOpacity(0);
-                if (sbBgOpacity != null) sbBgOpacity.setProgress(0);
-                if (tvBgOpacityVal != null) tvBgOpacityVal.setText(R.string.copy_message_mainactivity_67d50dc);
-                reloadGameHudSettings();
-            });
-        }
-        if (btnBgGlass != null) {
-            btnBgGlass.setOnClickListener(v -> {
-                prefs.setGameHudBgOpacity(50);
-                if (sbBgOpacity != null) sbBgOpacity.setProgress(50);
-                if (tvBgOpacityVal != null) tvBgOpacityVal.setText(R.string.copy_message_mainactivity_09c2a3e);
-                reloadGameHudSettings();
-            });
-        }
-        if (btnBgDark != null) {
-            btnBgDark.setOnClickListener(v -> {
-                prefs.setGameHudBgOpacity(85);
-                if (sbBgOpacity != null) sbBgOpacity.setProgress(85);
-                if (tvBgOpacityVal != null) tvBgOpacityVal.setText(R.string.copy_message_mainactivity_d25ed2f);
-                reloadGameHudSettings();
-            });
-        }
-
-        // 3. Text / Content Opacity (Chữ & Biểu tượng HUD độc lập)
-        TextView tvTextOpacityVal = view.findViewById(R.id.bs_tv_hud_text_opacity_val);
-        SeekBar sbTextOpacity = view.findViewById(R.id.bs_sb_hud_text_opacity);
-        MaterialButton btnTextDim = view.findViewById(R.id.bs_btn_text_dim);
-        MaterialButton btnTextBright = view.findViewById(R.id.bs_btn_text_bright);
-
-        int currentTextOpacity = prefs.getGameHudTextOpacity();
-        if (tvTextOpacityVal != null) {
-            tvTextOpacityVal.setText(currentTextOpacity + "%" + (currentTextOpacity == 100 ? " (Sắc nét)" : ""));
-        }
-        if (sbTextOpacity != null) {
-            sbTextOpacity.setProgress(Math.max(0, Math.min(70, currentTextOpacity - 30)));
-            sbTextOpacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                @Override
-                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                    int op = 30 + progress;
-                    if (tvTextOpacityVal != null) {
-                        tvTextOpacityVal.setText(op + "%" + (op == 100 ? " (Sắc nét)" : ""));
-                    }
-                    if (fromUser) {
-                        prefs.setGameHudTextOpacity(op);
-                        reloadGameHudSettings();
-                    }
-                }
-                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-                @Override public void onStopTrackingTouch(SeekBar seekBar) {}
-            });
-        }
-
-        if (btnTextDim != null) {
-            btnTextDim.setOnClickListener(v -> {
-                prefs.setGameHudTextOpacity(65);
-                if (sbTextOpacity != null) sbTextOpacity.setProgress(35);
-                if (tvTextOpacityVal != null) tvTextOpacityVal.setText(R.string.copy_message_mainactivity_6355aa1);
-                reloadGameHudSettings();
-            });
-        }
-        if (btnTextBright != null) {
-            btnTextBright.setOnClickListener(v -> {
-                prefs.setGameHudTextOpacity(100);
-                if (sbTextOpacity != null) sbTextOpacity.setProgress(70);
-                if (tvTextOpacityVal != null) tvTextOpacityVal.setText(R.string.copy_bottom_sheet_game_fps_bs_tv_hud_te_ce055f4);
-                reloadGameHudSettings();
-            });
-        }
-
-        // 3. Metrics toggles
-        if (swHudFps != null) {
-            swHudFps.setChecked(prefs.isGameHudShowFps());
-            swHudFps.setOnCheckedChangeListener((btn, isChecked) -> {
-                prefs.setGameHudShowFps(isChecked);
-                reloadGameHudSettings();
-            });
-        }
-        if (swHudTemp != null) {
-            swHudTemp.setChecked(prefs.isGameHudShowTemp());
-            swHudTemp.setOnCheckedChangeListener((btn, isChecked) -> {
-                prefs.setGameHudShowTemp(isChecked);
-                reloadGameHudSettings();
-            });
-        }
-        if (swHudCpu != null) {
-            swHudCpu.setChecked(prefs.isGameHudShowCpu());
-            swHudCpu.setOnCheckedChangeListener((btn, isChecked) -> {
-                prefs.setGameHudShowCpu(isChecked);
-                reloadGameHudSettings();
-            });
-        }
-        if (swHudRam != null) {
-            swHudRam.setChecked(prefs.isGameHudShowRam());
-            swHudRam.setOnCheckedChangeListener((btn, isChecked) -> {
-                prefs.setGameHudShowRam(isChecked);
-                reloadGameHudSettings();
-            });
-        }
-        if (swHudPower != null) {
-            swHudPower.setChecked(prefs.isGameHudShowPower());
-            swHudPower.setOnCheckedChangeListener((btn, isChecked) -> {
-                prefs.setGameHudShowPower(isChecked);
-                reloadGameHudSettings();
-            });
-        }
-
-        // Custom Game Library controls
-        MaterialButton btnAddGame = view.findViewById(R.id.bs_btn_add_custom_game);
-        LinearLayout layoutGameList = view.findViewById(R.id.bs_layout_game_list);
-        TextView tvNoGames = view.findViewById(R.id.bs_tv_no_games);
-
-        Runnable refreshGameList = new Runnable() {
-            @Override
-            public void run() {
-                if (layoutGameList == null) return;
-                layoutGameList.removeAllViews();
-
-                java.util.Set<String> savedPkgs = prefs.getCustomGamePackages();
-
-                // If empty on first launch, auto-populate with detected installed games
-                if (savedPkgs.isEmpty()) {
-                    java.util.List<String> detected = GamingFpsHelper.detectInstalledGames(MainActivity.this);
-                    if (!detected.isEmpty()) {
-                        savedPkgs.addAll(detected);
-                        prefs.setCustomGamePackages(savedPkgs);
-                    }
-                }
-
-                if (savedPkgs.isEmpty()) {
-                    if (tvNoGames != null) tvNoGames.setVisibility(View.VISIBLE);
-                    return;
-                }
-
-                if (tvNoGames != null) tvNoGames.setVisibility(View.GONE);
-
-                LayoutInflater inflater = LayoutInflater.from(MainActivity.this);
-                for (String pkg : savedPkgs) {
-                    GamingFpsHelper.GameEntry entry = GamingFpsHelper.getGameEntry(MainActivity.this, pkg);
-                    if (entry == null) continue;
-
-                    View itemView = inflater.inflate(R.layout.item_game_hud_entry, layoutGameList, false);
-                    ImageView ivIcon = itemView.findViewById(R.id.iv_game_icon);
-                    TextView tvTitle = itemView.findViewById(R.id.tv_game_title);
-                    TextView tvPkg = itemView.findViewById(R.id.tv_game_package);
-                    MaterialButton btnLaunch = itemView.findViewById(R.id.btn_launch_game_with_hud);
-                    ImageView btnDelete = itemView.findViewById(R.id.btn_delete_game);
-
-                    if (entry.icon != null) {
-                        ivIcon.setImageDrawable(entry.icon);
-                    } else {
-                        ivIcon.setImageResource(R.drawable.ic_gamepad);
-                    }
-                    tvTitle.setText(entry.title);
-                    tvPkg.setText(entry.packageName);
-
-                    // 1-Tap Launch & Open HUD
-                    btnLaunch.setOnClickListener(vLaunch -> {
-                        ensureGameHudPermissionAndStart(() -> {
-                            boolean launched = GamingFpsHelper.launchGame(MainActivity.this, entry.packageName);
-                            if (launched) {
-                                Toast.makeText(MainActivity.this, "⚔️ Đang mở " + entry.title + " với Game HUD", Toast.LENGTH_SHORT).show();
-                                bs.dismiss();
-                            } else {
-                                Toast.makeText(MainActivity.this, "Không thể mở ứng dụng " + entry.title, Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    });
-
-                    // Remove Game from Library
-                    btnDelete.setOnClickListener(vDel -> {
-                        prefs.removeCustomGamePackage(entry.packageName);
-                        Toast.makeText(MainActivity.this, "Đã xóa " + entry.title + " khỏi thư viện game", Toast.LENGTH_SHORT).show();
-                        run(); // refresh list
-                    });
-
-                    layoutGameList.addView(itemView);
-                }
-            }
-        };
-
-        refreshGameList.run();
-
-        if (btnAddGame != null) {
-            btnAddGame.setOnClickListener(v -> showAddGameAppPickerDialog(refreshGameList));
-        }
-
-        bs.show();
-    }
-
-    private void ensureGameHudPermissionAndStart(Runnable onReady) {
-        try {
-            if (ShizukuHelper.hasShizukuPermission()) {
-                ShizukuHelper.grantOverlayPermission(this, null);
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-                if (ShizukuHelper.hasShizukuPermission()) {
-                    ShizukuHelper.grantOverlayPermission(this, new ShizukuHelper.CommandCallback() {
-                        @Override
-                        public void onComplete(boolean success, String message) {
-                            try {
-                                prefs.setGameHudEnabled(true);
-                                startFloatingGameHudService();
-                                if (onReady != null) onReady.run();
-                            } catch (Throwable ignored) {
-                            }
-                        }
-                    });
-                    return;
-                }
-
-                Intent overlayIntent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:" + getPackageName()));
-                startActivity(overlayIntent);
-                Toast.makeText(this, R.string.message_8768842a81, Toast.LENGTH_LONG).show();
-                return;
-            }
-
-            prefs.setGameHudEnabled(true);
-            startFloatingGameHudService();
-            if (onReady != null) onReady.run();
-        } catch (Throwable t) {
-            Toast.makeText(this, "Lỗi mở HUD: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void showPostUnlockSuccessDialog() {
-        if (isFinishing() || isDestroyed()) return;
-        boolean isAovInstalled = GamingFpsHelper.isLienQuanInstalled(this);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.success_system_changes)
-                .setMessage(R.string.success_joyose_body)
-                .setPositiveButton(isAovInstalled ? getString(R.string.action_open_game) : getString(android.R.string.ok), (dialog, which) -> {
-                    if (isAovInstalled) {
-                        GamingFpsHelper.launchLienQuanMobile(MainActivity.this);
-                    }
-                })
-                .setNegativeButton(R.string.action_close, null)
-                .show();
-    }
-
-    private void showAddGameAppPickerDialog(Runnable onGameAdded) {
-        BottomSheetDialog dialog = new BottomSheetDialog(this);
-        View view = LayoutInflater.from(this).inflate(R.layout.dialog_pick_game_app, null);
-        dialog.setContentView(view);
-        configureBottomSheet(dialog);
-
-        ImageView btnClose = view.findViewById(R.id.btn_game_picker_close);
-        EditText etSearch = view.findViewById(R.id.et_game_picker_search);
-        ProgressBar pbLoading = view.findViewById(R.id.pb_game_picker_loading);
-        LinearLayout layoutList = view.findViewById(R.id.layout_game_picker_list);
-        TextView tvEmpty = view.findViewById(R.id.tv_game_picker_empty);
-
-        if (btnClose != null) btnClose.setOnClickListener(v -> dialog.dismiss());
-
-        class AppPickerItem {
-            String packageName;
-            String label;
-            Drawable icon;
-            boolean isGame;
-        }
-
-        final List<AppPickerItem> allApps = new ArrayList<>();
-        final List<View> renderedViews = new ArrayList<>();
-
-        new Thread(() -> {
-            PackageManager pm = getPackageManager();
-            List<ApplicationInfo> installedApps = pm.getInstalledApplications(PackageManager.GET_META_DATA);
-            List<AppPickerItem> temp = new ArrayList<>();
-
-            for (ApplicationInfo ai : installedApps) {
-                if ((ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0 && (ai.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0) {
-                    continue; // Skip non-updated system apps
-                }
-                if (ai.packageName.equals(getPackageName())) continue;
-
-                AppPickerItem item = new AppPickerItem();
-                item.packageName = ai.packageName;
-                CharSequence cs = pm.getApplicationLabel(ai);
-                item.label = cs != null ? cs.toString() : ai.packageName;
-                item.icon = pm.getApplicationIcon(ai);
-
-                boolean isGame = false;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    if (ai.category == ApplicationInfo.CATEGORY_GAME) isGame = true;
-                }
-                if ((ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0) isGame = true;
-                for (String popular : GamingFpsHelper.POPULAR_GAME_PACKAGES) {
-                    if (popular.equalsIgnoreCase(ai.packageName)) {
-                        isGame = true;
-                        break;
-                    }
-                }
-                item.isGame = isGame;
-                temp.add(item);
-            }
-
-            // Sort: Games first, then safely alphabetically by name
-            try {
-                Collections.sort(temp, (a, b) -> {
-                    if (a.isGame != b.isGame) {
-                        return a.isGame ? -1 : 1;
-                    }
-                    String l1 = a.label != null ? a.label : "";
-                    String l2 = b.label != null ? b.label : "";
-                    return l1.compareToIgnoreCase(l2);
-                });
-            } catch (Throwable ignored) {
-            }
-
-            runOnUiThread(() -> {
-                if (pbLoading != null) pbLoading.setVisibility(View.GONE);
-                allApps.addAll(temp);
-
-                LayoutInflater inflater = LayoutInflater.from(MainActivity.this);
-                for (AppPickerItem app : allApps) {
-                    View itemView = inflater.inflate(R.layout.item_pick_game_entry, layoutList, false);
-                    itemView.setTag(app);
-
-                    ImageView ivIcon = itemView.findViewById(R.id.iv_pick_game_icon);
-                    TextView tvName = itemView.findViewById(R.id.tv_pick_game_name);
-                    TextView tvBadge = itemView.findViewById(R.id.tv_pick_game_badge);
-                    TextView tvPkg = itemView.findViewById(R.id.tv_pick_game_pkg);
-
-                    if (app.icon != null) ivIcon.setImageDrawable(app.icon);
-                    tvName.setText(app.label);
-                    tvPkg.setText(app.packageName);
-                    if (app.isGame) {
-                        tvBadge.setVisibility(View.VISIBLE);
-                    } else {
-                        tvBadge.setVisibility(View.GONE);
-                    }
-
-                    itemView.setOnClickListener(v -> {
-                        prefs.addCustomGamePackage(app.packageName);
-                        Toast.makeText(MainActivity.this, "Đã thêm " + app.label + " vào thư viện game!", Toast.LENGTH_SHORT).show();
-                        dialog.dismiss();
-                        if (onGameAdded != null) onGameAdded.run();
-                    });
-
-                    layoutList.addView(itemView);
-                    renderedViews.add(itemView);
-                }
-
-                if (allApps.isEmpty() && tvEmpty != null) {
-                    tvEmpty.setVisibility(View.VISIBLE);
-                }
-            });
-        }).start();
-
-        // Search filtering
-        if (etSearch != null) {
-            etSearch.addTextChangedListener(new TextWatcher() {
-                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-                @Override
-                public void afterTextChanged(Editable s) {
-                    String query = s != null ? s.toString().trim().toLowerCase(Locale.getDefault()) : "";
-                    int visibleCount = 0;
-                    for (View v : renderedViews) {
-                        Object tag = v.getTag();
-                        if (tag instanceof AppPickerItem) {
-                            AppPickerItem it = (AppPickerItem) tag;
-                            boolean match = query.isEmpty() ||
-                                    it.label.toLowerCase(Locale.getDefault()).contains(query) ||
-                                    it.packageName.toLowerCase(Locale.getDefault()).contains(query);
-                            v.setVisibility(match ? View.VISIBLE : View.GONE);
-                            if (match) visibleCount++;
-                        }
-                    }
-                    if (tvEmpty != null) {
-                        tvEmpty.setVisibility(visibleCount == 0 ? View.VISIBLE : View.GONE);
-                    }
-                }
-            });
-        }
-
-        dialog.show();
-    }
-
-    // --- BottomSheet 3: Private DNS ---
     private void setChoiceSelected(MaterialButton button, boolean selected) {
         if (button == null) return;
         button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.mi_orange)));
@@ -2359,406 +1060,6 @@ public class MainActivity extends AppCompatActivity {
         bs.show();
     }
 
-    // --- BottomSheet 9: Notification Fixer ---
-    private void showNotificationFixBottomSheet() {
-        BottomSheetDialog bs = new BottomSheetDialog(this);
-        View view = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_notif_fix, null);
-        bs.setContentView(view);
-        configureBottomSheet(bs);
-
-        ImageView ivShizukuIcon = view.findViewById(R.id.bs_iv_notif_shizuku_icon);
-        TextView tvShizukuStatus = view.findViewById(R.id.bs_tv_notif_shizuku_status);
-        TextView tvShizukuDesc = view.findViewById(R.id.bs_tv_notif_shizuku_desc);
-        MaterialButton btnGrantShizuku = view.findViewById(R.id.bs_btn_grant_shizuku);
-        MaterialButton btnBatchFix = view.findViewById(R.id.bs_btn_batch_fix);
-        MaterialButton btnOpenAutostart = view.findViewById(R.id.bs_btn_open_autostart);
-        MaterialButton btnOpenPowerKeeper = view.findViewById(R.id.bs_btn_open_powerkeeper);
-        MaterialButton btnOpenFcmDiag = view.findViewById(R.id.bs_btn_open_fcm_diag);
-        TextView tvSelectedCount = view.findViewById(R.id.bs_tv_notif_selected_count);
-        TextView tvSelectAll = view.findViewById(R.id.bs_tv_select_all);
-        EditText etSearch = view.findViewById(R.id.bs_et_search_apps);
-        ImageView ivClearSearch = view.findViewById(R.id.bs_iv_clear_search);
-        TextView chipFilterAll = view.findViewById(R.id.bs_chip_filter_all);
-        TextView chipFilterRecommended = view.findViewById(R.id.bs_chip_filter_recommended);
-        TextView chipFilterSelected = view.findViewById(R.id.bs_chip_filter_selected);
-        TextView chipFilterUnoptimized = view.findViewById(R.id.bs_chip_filter_unoptimized);
-        ProgressBar pbLoading = view.findViewById(R.id.bs_pb_loading_apps);
-        LinearLayout layoutApps = view.findViewById(R.id.bs_layout_notif_apps);
-        TextView tvEmpty = view.findViewById(R.id.bs_tv_notif_empty);
-
-        Runnable updatePermissionState = () -> {
-            boolean hasShizuku = ShizukuHelper.hasShizukuPermission();
-            if (hasShizuku) {
-                if (ivShizukuIcon != null) {
-                    ivShizukuIcon.setImageResource(R.drawable.ic_shield_check);
-                    ivShizukuIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.neon_green)));
-                }
-                if (tvShizukuStatus != null) {
-                    tvShizukuStatus.setText(R.string.copy_message_mainactivity_eb8243d);
-                    tvShizukuStatus.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-                }
-                if (tvShizukuDesc != null) {
-                    tvShizukuDesc.setText(R.string.copy_message_mainactivity_12d80e0);
-                }
-                if (btnGrantShizuku != null) {
-                    btnGrantShizuku.setVisibility(View.GONE);
-                }
-                if (btnBatchFix != null) {
-                    btnBatchFix.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.neon_green)));
-                    btnBatchFix.setTextColor(0xFF0D1117);
-                }
-            } else {
-                if (ivShizukuIcon != null) {
-                    ivShizukuIcon.setImageResource(R.drawable.ic_shield_alert);
-                    ivShizukuIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.mi_orange)));
-                }
-                if (tvShizukuStatus != null) {
-                    tvShizukuStatus.setText(R.string.copy_message_mainactivity_6b1207c);
-                    tvShizukuStatus.setTextColor(ContextCompat.getColor(this, R.color.mi_orange));
-                }
-                if (tvShizukuDesc != null) {
-                    tvShizukuDesc.setText(R.string.copy_message_mainactivity_ea74838);
-                }
-                if (btnGrantShizuku != null) {
-                    btnGrantShizuku.setVisibility(View.VISIBLE);
-                    btnGrantShizuku.setOnClickListener(v -> ShizukuHelper.requestShizukuPermission(MainActivity.this));
-                }
-                if (btnBatchFix != null) {
-                    btnBatchFix.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.card_highlight)));
-                    btnBatchFix.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-                }
-            }
-
-        };
-        updatePermissionState.run();
-
-        btnBatchFix.setEnabled(false);
-        final List<NotificationFixHelper.TargetApp> apps = new ArrayList<>();
-        final int[] activeFilter = {0}; // 0: all, 1: recommended, 2: selected, 3: unoptimized
-        final String[] currentQuery = {""};
-
-        Runnable updateSelectedCounter = () -> {
-            int selected = 0;
-            for (NotificationFixHelper.TargetApp a : apps) {
-                if (a.isSelected) selected++;
-            }
-            if (tvSelectedCount != null) {
-                tvSelectedCount.setText("(Đã chọn " + selected + "/" + apps.size() + ")");
-            }
-            if (btnBatchFix != null) btnBatchFix.setEnabled(selected > 0);
-            if (tvSelectAll != null) {
-                tvSelectAll.setText(selected == apps.size() && !apps.isEmpty() ? "Bỏ chọn tất cả" : "Chọn tất cả");
-            }
-        };
-
-        Runnable applyFilter = () -> {
-            String q = currentQuery[0].trim().toLowerCase(Locale.ROOT);
-            int visibleCount = 0;
-            int mode = activeFilter[0];
-
-            for (int i = 0; i < layoutApps.getChildCount(); i++) {
-                View itemView = layoutApps.getChildAt(i);
-                NotificationFixHelper.TargetApp app = (NotificationFixHelper.TargetApp) itemView.getTag();
-                if (app == null) continue;
-
-                boolean matchMode = true;
-                if (mode == 1) {
-                    matchMode = app.isRecommended;
-                } else if (mode == 2) {
-                    matchMode = app.isSelected;
-                } else if (mode == 3) {
-                    matchMode = !app.isOptimized;
-                }
-
-                boolean matchQuery = true;
-                if (!q.isEmpty()) {
-                    String name = (app.label != null) ? app.label.toLowerCase(Locale.ROOT) : "";
-                    String pkg = (app.packageName != null) ? app.packageName.toLowerCase(Locale.ROOT) : "";
-                    matchQuery = name.contains(q) || pkg.contains(q);
-                }
-
-                boolean visible = matchMode && matchQuery;
-                itemView.setVisibility(visible ? View.VISIBLE : View.GONE);
-                if (visible) visibleCount++;
-            }
-
-            if (tvEmpty != null) {
-                tvEmpty.setVisibility(visibleCount == 0 ? View.VISIBLE : View.GONE);
-            }
-        };
-
-        Runnable updateChipStyles = () -> {
-            TextView[] chips = {chipFilterAll, chipFilterRecommended, chipFilterSelected, chipFilterUnoptimized};
-            for (int i = 0; i < chips.length; i++) {
-                if (chips[i] == null) continue;
-                if (i == activeFilter[0]) {
-                    chips[i].setBackgroundResource(R.drawable.bg_badge_cyan);
-                    chips[i].setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_cyan));
-                } else {
-                    chips[i].setBackgroundResource(R.drawable.bg_card_rounded);
-                    chips[i].setTextColor(ContextCompat.getColor(MainActivity.this, R.color.text_secondary));
-                }
-            }
-        };
-
-        if (chipFilterAll != null) chipFilterAll.setOnClickListener(v -> { activeFilter[0] = 0; updateChipStyles.run(); applyFilter.run(); });
-        if (chipFilterRecommended != null) chipFilterRecommended.setOnClickListener(v -> { activeFilter[0] = 1; updateChipStyles.run(); applyFilter.run(); });
-        if (chipFilterSelected != null) chipFilterSelected.setOnClickListener(v -> { activeFilter[0] = 2; updateChipStyles.run(); applyFilter.run(); });
-        if (chipFilterUnoptimized != null) chipFilterUnoptimized.setOnClickListener(v -> { activeFilter[0] = 3; updateChipStyles.run(); applyFilter.run(); });
-
-        if (etSearch != null) {
-            etSearch.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    currentQuery[0] = (s != null) ? s.toString() : "";
-                    if (ivClearSearch != null) {
-                        ivClearSearch.setVisibility(currentQuery[0].isEmpty() ? View.GONE : View.VISIBLE);
-                    }
-                    applyFilter.run();
-                }
-
-                @Override
-                public void afterTextChanged(Editable s) {}
-            });
-        }
-
-        if (ivClearSearch != null) {
-            ivClearSearch.setOnClickListener(v -> {
-                if (etSearch != null) etSearch.setText("");
-            });
-        }
-
-        // Async load all installed applications to eliminate the 12-app limitation and prevent any UI freeze
-        if (pbLoading != null) pbLoading.setVisibility(View.VISIBLE);
-        if (tvEmpty != null) tvEmpty.setVisibility(View.GONE);
-
-        new Thread(() -> {
-            final List<NotificationFixHelper.TargetApp> loaded = NotificationFixHelper.getAllInstalledApps(MainActivity.this);
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed() || !bs.isShowing()) return;
-                if (pbLoading != null) pbLoading.setVisibility(View.GONE);
-                apps.clear();
-                apps.addAll(loaded);
-
-                if (apps.isEmpty()) {
-                    if (tvEmpty != null) tvEmpty.setVisibility(View.VISIBLE);
-                    if (tvSelectedCount != null) tvSelectedCount.setText(R.string.copy_message_mainactivity_772d33b);
-                    return;
-                }
-
-                LayoutInflater inflater = LayoutInflater.from(MainActivity.this);
-                for (NotificationFixHelper.TargetApp app : apps) {
-                    View itemView = inflater.inflate(R.layout.item_notif_app, layoutApps, false);
-                    itemView.setTag(app);
-                    MaterialCheckBox cb = itemView.findViewById(R.id.cb_app_select);
-                    ImageView ivIcon = itemView.findViewById(R.id.iv_app_icon);
-                    TextView tvName = itemView.findViewById(R.id.tv_app_name);
-                    TextView tvBadge = itemView.findViewById(R.id.tv_app_status_badge);
-                    TextView tvCategory = itemView.findViewById(R.id.tv_app_category);
-                    MaterialButton btnAction = itemView.findViewById(R.id.btn_app_action);
-
-                    if (app.icon != null) ivIcon.setImageDrawable(app.icon);
-                    tvName.setText(app.label != null ? app.label : app.defaultName);
-                    tvCategory.setText(app.category + " • " + app.packageName);
-
-                    Runnable updateAppBadge = () -> {
-                        if (app.isOptimized) {
-                            tvBadge.setText(R.string.copy_message_mainactivity_bab641b);
-                            tvBadge.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_green));
-                            tvBadge.setBackgroundResource(R.drawable.bg_badge_green);
-                        } else {
-                            tvBadge.setText(R.string.copy_bottom_sheet_notif_fix_bs_chip_fil_77faa82);
-                            tvBadge.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.mi_orange));
-                            tvBadge.setBackgroundResource(R.drawable.bg_badge_orange);
-                        }
-                    };
-                    updateAppBadge.run();
-
-                    cb.setChecked(app.isSelected);
-                    cb.setOnCheckedChangeListener((b, isChecked) -> {
-                        app.isSelected = isChecked;
-                        updateSelectedCounter.run();
-                        if (activeFilter[0] == 2) applyFilter.run();
-                    });
-
-                    // Tap anywhere on card to toggle selection
-                    itemView.setOnClickListener(v -> cb.setChecked(!cb.isChecked()));
-
-                    btnAction.setOnClickListener(v -> {
-                        boolean hasShizuku = ShizukuHelper.hasShizukuPermission();
-                        String[] options = hasShizuku
-                                ? new String[]{
-                                        "⚡ Tối ưu ngay bằng Shizuku (1-Chạm)",
-                                        "🔋 Tiết kiệm pin MIUI (Không giới hạn)",
-                                        "🚀 Tự khởi chạy MIUI (Autostart)",
-                                        "🔔 Quyền thông báo",
-                                        "⚙️ Thông tin ứng dụng"
-                                }
-                                : new String[]{
-                                        "🔋 Tiết kiệm pin MIUI (Không giới hạn)",
-                                        "🚀 Tự khởi chạy MIUI (Autostart)",
-                                        "🔔 Quyền thông báo",
-                                        "⚙️ Thông tin ứng dụng"
-                                };
-
-                        new MaterialAlertDialogBuilder(MainActivity.this)
-                                .setTitle(app.label != null ? app.label : app.defaultName)
-                                .setItems(options, (dialog, which) -> {
-                                    if (hasShizuku && which == 0) {
-                                        NotificationFixHelper.fixSingleApp(MainActivity.this, app.packageName, (success, msg) -> {
-                                            Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show();
-                                            app.isOptimized = NotificationFixHelper.isIgnoringBatteryOptimizations(MainActivity.this, app.packageName);
-                                            updateAppBadge.run();
-                                            updateToolsCardSummaries();
-                                        });
-                                    } else {
-                                        int actionIndex = hasShizuku ? which - 1 : which;
-                                        if (actionIndex == 0) {
-                                            NotificationFixHelper.openAppBatterySaver(MainActivity.this, app.packageName);
-                                        } else if (actionIndex == 1) {
-                                            NotificationFixHelper.openMiuiAutostart(MainActivity.this);
-                                        } else if (actionIndex == 2) {
-                                            NotificationFixHelper.openAppNotificationSettings(MainActivity.this, app.packageName);
-                                        } else {
-                                            NotificationFixHelper.openAppDetails(MainActivity.this, app.packageName);
-                                        }
-                                    }
-                                })
-                                .setNegativeButton(R.string.action_close, null)
-                                .show();
-                    });
-
-                    layoutApps.addView(itemView);
-                }
-
-                updateSelectedCounter.run();
-                applyFilter.run();
-            });
-        }).start();
-
-        if (tvSelectAll != null) {
-            tvSelectAll.setOnClickListener(v -> {
-                boolean anyVisibleUnchecked = false;
-                for (int i = 0; i < layoutApps.getChildCount(); i++) {
-                    View child = layoutApps.getChildAt(i);
-                    if (child.getVisibility() == View.VISIBLE) {
-                        NotificationFixHelper.TargetApp a = (NotificationFixHelper.TargetApp) child.getTag();
-                        if (a != null && !a.isSelected) {
-                            anyVisibleUnchecked = true;
-                            break;
-                        }
-                    }
-                }
-                boolean targetState = anyVisibleUnchecked;
-                for (int i = 0; i < layoutApps.getChildCount(); i++) {
-                    View child = layoutApps.getChildAt(i);
-                    if (child.getVisibility() == View.VISIBLE) {
-                        MaterialCheckBox cb = child.findViewById(R.id.cb_app_select);
-                        if (cb != null) cb.setChecked(targetState);
-                    }
-                }
-            });
-        }
-
-        btnBatchFix.setOnClickListener(v -> {
-            List<String> selectedPkgs = new ArrayList<>();
-            for (NotificationFixHelper.TargetApp app : apps) {
-                if (app.isSelected) selectedPkgs.add(app.packageName);
-            }
-
-            if (selectedPkgs.isEmpty()) {
-                Toast.makeText(MainActivity.this, R.string.message_f7def66603, Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            if (!ShizukuHelper.hasShizukuPermission()) {
-                new MaterialAlertDialogBuilder(MainActivity.this)
-                        .setTitle(R.string.copy_message_mainactivity_bca2ab6)
-                        .setMessage(R.string.copy_message_mainactivity_bcdcfff)
-                        .setPositiveButton(R.string.copy_action_5ba8778, (dialog, which) -> {
-                            ShizukuHelper.requestShizukuPermission(MainActivity.this);
-                        })
-                        .setNeutralButton(R.string.copy_action_737ae56, (dialog, which) -> {
-                            NotificationFixHelper.openMiuiAutostart(MainActivity.this);
-                        })
-                        .setNegativeButton(R.string.action_close, null)
-                        .show();
-                return;
-            }
-
-            btnBatchFix.setEnabled(false);
-            btnBatchFix.setText(R.string.copy_message_mainactivity_3e1f8a7);
-
-            NotificationFixHelper.applyBatchFix(MainActivity.this, selectedPkgs, new NotificationFixHelper.FixCallback() {
-                @Override
-                public void onProgress(int current, int total, String appName) {
-                    btnBatchFix.setText("⏳ Đang xử lý (" + current + "/" + total + ")...");
-                }
-
-                @Override
-                public void onComplete(boolean success, int count, String message) {
-                    btnBatchFix.setEnabled(true);
-                    btnBatchFix.setText(R.string.notif_fix_btn_batch);
-                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
-
-                    // Refresh all item badges on the screen in-place
-                    for (int i = 0; i < layoutApps.getChildCount(); i++) {
-                        View item = layoutApps.getChildAt(i);
-                        NotificationFixHelper.TargetApp target = (NotificationFixHelper.TargetApp) item.getTag();
-                        if (target != null) {
-                            target.isOptimized = NotificationFixHelper.isIgnoringBatteryOptimizations(MainActivity.this, target.packageName);
-                            TextView badge = item.findViewById(R.id.tv_app_status_badge);
-                            if (badge != null) {
-                                if (target.isOptimized) {
-                                    badge.setText(R.string.copy_message_mainactivity_bab641b);
-                                    badge.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.neon_green));
-                                    badge.setBackgroundResource(R.drawable.bg_badge_green);
-                                } else {
-                                    badge.setText(R.string.copy_bottom_sheet_notif_fix_bs_chip_fil_77faa82);
-                                    badge.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.mi_orange));
-                                    badge.setBackgroundResource(R.drawable.bg_badge_orange);
-                                }
-                            }
-                        }
-                    }
-
-                    updateToolsCardSummaries();
-                }
-            });
-        });
-
-        btnOpenAutostart.setOnClickListener(v -> NotificationFixHelper.openMiuiAutostart(MainActivity.this));
-        btnOpenPowerKeeper.setOnClickListener(v -> NotificationFixHelper.openMiuiBatterySaverList(MainActivity.this));
-        if (btnOpenFcmDiag != null) {
-            btnOpenFcmDiag.setOnClickListener(v -> NotificationFixHelper.openFcmDiagnostics(MainActivity.this));
-        }
-
-        refreshNotificationSheetState = () -> {
-            updatePermissionState.run();
-            for (int i = 0; i < layoutApps.getChildCount(); i++) {
-                View item = layoutApps.getChildAt(i);
-                NotificationFixHelper.TargetApp target = (NotificationFixHelper.TargetApp) item.getTag();
-                target.isOptimized = NotificationFixHelper.isIgnoringBatteryOptimizations(this, target.packageName);
-                TextView badge = item.findViewById(R.id.tv_app_status_badge);
-                if (badge != null) {
-                    badge.setText(target.isOptimized ? "✓ Được miễn Doze" : "⚠️ Chưa miễn Doze");
-                    badge.setTextColor(ContextCompat.getColor(this, target.isOptimized ? R.color.neon_green : R.color.mi_orange));
-                    badge.setBackgroundResource(target.isOptimized ? R.drawable.bg_badge_green : R.drawable.bg_badge_orange);
-                }
-            }
-            applyFilter.run();
-        };
-        bs.setOnDismissListener(dialog -> refreshNotificationSheetState = null);
-        bs.show();
-    }
-
-    // =========================================================================
-    // REFRESH RATE & PRIVATE DNS & DEBLOATER CORE LOGIC
-    // =========================================================================
-
     private boolean refreshRateApplying;
     private void applyRefreshRate(final int targetRate) {
         if (refreshRateApplying) return;
@@ -3071,516 +1372,25 @@ public class MainActivity extends AppCompatActivity {
         return result;
     }
 
-    // =========================================================================
-    // TAB 3: BATTERY MONITORING & SCREEN ON TIME
-    // =========================================================================
-
-    private void setupBatteryControls() {
-        if (btnOpenBatterySecretInfo != null) {
-            btnOpenBatterySecretInfo.setOnClickListener(v -> {
-                String[] options = {
-                    "🛠️ Menu CIT Phần Cứng (*#*#6484#*#*)",
-                    "🔋 Thông Tin Kiểm Tra Pin (*#*#4636#*#*)"
-                };
-                new MaterialAlertDialogBuilder(MainActivity.this)
-                    .setTitle(R.string.copy_message_mainactivity_ff2dea7)
-                    .setItems(options, (dialog, which) -> {
-                        if (which == 0) {
-                            XiaomiHelper.openCITHardwareTest(MainActivity.this);
-                        } else {
-                            XiaomiHelper.openHiddenBatteryInfo(MainActivity.this);
-                        }
-                    })
-                    .setNegativeButton(R.string.action_close, null)
-                    .show();
-            });
-        }
-
-        if (btnResetSot != null) {
-            btnResetSot.setOnClickListener(v -> {
-                int level = BatteryHelper.getBatteryPercentage(this);
-                SotHelper.resetSot(this, level);
-                updateSotView();
-                loadBatteryDrainApps();
-                app.cd.mitool.widget.SotAppWidgetProvider.updateAllWidgets(this);
-                Toast.makeText(this, R.string.message_708508bfdb, Toast.LENGTH_SHORT).show();
-            });
-        }
-
-        MaterialButton btnCustomizeSotWidget = findViewById(R.id.btn_customize_sot_widget);
-        if (btnCustomizeSotWidget != null) {
-            btnCustomizeSotWidget.setOnClickListener(v -> showWidgetCustomizeDialog());
-        }
-
-        if (btnRefreshDrainApps != null) {
-            btnRefreshDrainApps.setOnClickListener(v -> {
-                updateSotView();
-                loadBatteryDrainApps();
-                Toast.makeText(this, R.string.message_4944883cd7, Toast.LENGTH_SHORT).show();
-            });
-        }
-
-        if (btnDrainFilterUnplug != null && btnDrainFilterToday != null) {
-            btnDrainFilterUnplug.setStrokeWidth(0);
-            btnDrainFilterToday.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.card_dark_stroke)));
-            btnDrainFilterToday.setStrokeWidth(2);
-            btnDrainFilterToday.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-
-            btnDrainFilterUnplug.setOnClickListener(v -> {
-                currentDrainFilter = BatteryUsageHelper.FILTER_SINCE_UNPLUG;
-                btnDrainFilterUnplug.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.mi_orange)));
-                btnDrainFilterUnplug.setTextColor(ContextCompat.getColor(this, R.color.white));
-                btnDrainFilterUnplug.setStrokeWidth(0);
-                btnDrainFilterToday.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.card_highlight)));
-                btnDrainFilterToday.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-                btnDrainFilterToday.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.card_dark_stroke)));
-                btnDrainFilterToday.setStrokeWidth(2);
-                loadBatteryDrainApps();
-            });
-
-            btnDrainFilterToday.setOnClickListener(v -> {
-                currentDrainFilter = BatteryUsageHelper.FILTER_TODAY;
-                btnDrainFilterToday.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.mi_orange)));
-                btnDrainFilterToday.setTextColor(ContextCompat.getColor(this, R.color.white));
-                btnDrainFilterToday.setStrokeWidth(0);
-                btnDrainFilterUnplug.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.card_highlight)));
-                btnDrainFilterUnplug.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-                btnDrainFilterUnplug.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.card_dark_stroke)));
-                btnDrainFilterUnplug.setStrokeWidth(2);
-                loadBatteryDrainApps();
-            });
-        }
-
-        if (btnDrainGrantShizuku != null) {
-            btnDrainGrantShizuku.setOnClickListener(v -> {
-                if (!ShizukuHelper.hasShizukuPermission()) {
-                    Toast.makeText(this, R.string.message_088de068d9, Toast.LENGTH_SHORT).show();
-                    ShizukuHelper.requestShizukuPermission(this);
-                    return;
-                }
-                ShizukuHelper.grantUsageStats(this, (success, msg) -> {
-                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-                    if (success) {
-                        updateSotView();
-                        loadBatteryDrainApps();
-                    }
-                });
-            });
-        }
-
-        if (btnDrainOpenSettings != null) {
-            btnDrainOpenSettings.setOnClickListener(v -> BatteryUsageHelper.openUsageAccessSettings(this));
-        }
-
-        if (btnTestCable != null) {
-            btnTestCable.setOnClickListener(v -> {
-                if (ChargingTesterHelper.isTesting()) {
-                    ChargingTesterHelper.stopCableTest();
-                    btnTestCable.setText(R.string.copy_message_mainactivity_be8cd5b);
-                    if (pbCableTest != null) pbCableTest.setVisibility(View.GONE);
-                    Toast.makeText(this, R.string.message_4167ae242c, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                btnTestCable.setEnabled(false);
-                btnTestCable.setText(R.string.copy_message_mainactivity_998a64f);
-                if (pbCableTest != null) {
-                    pbCableTest.setVisibility(View.VISIBLE);
-                    pbCableTest.setProgress(0);
-                }
-                if (layoutCableTestResult != null) {
-                    layoutCableTestResult.setVisibility(View.GONE);
-                }
-
-                ChargingTesterHelper.startCableTest(this, new ChargingTesterHelper.CableTestListener() {
-                    @Override
-                    public void onProgress(int currentSample, int totalSamples, ChargingTesterHelper.RealtimeChargingState liveData) {
-                        runOnUiThread(() -> {
-                            btnTestCable.setEnabled(true);
-                            btnTestCable.setText(String.format(Locale.getDefault(), getString(R.string.message_e44459d574), currentSample, totalSamples));
-                            if (pbCableTest != null) {
-                                pbCableTest.setProgress(currentSample);
-                            }
-                            updateChargingTesterUI(liveData);
-                        });
-                    }
-
-                    @Override
-                    public void onComplete(ChargingTesterHelper.CableTestResult result) {
-                        runOnUiThread(() -> {
-                            btnTestCable.setText(R.string.copy_message_mainactivity_9510887);
-                            btnTestCable.setEnabled(true);
-                            if (pbCableTest != null) {
-                                pbCableTest.setVisibility(View.GONE);
-                            }
-                            if (layoutCableTestResult != null) {
-                                layoutCableTestResult.setVisibility(View.VISIBLE);
-                            }
-                            if (tvCableRatingStars != null) {
-                                tvCableRatingStars.setText(result.stars + " " + result.title);
-                                tvCableRatingStars.setTextColor(ContextCompat.getColor(MainActivity.this, result.color));
-                            }
-                            if (tvCableRatingDesc != null) {
-                                tvCableRatingDesc.setText(result.description);
-                            }
-                            if (tvCableRatingMetrics != null) {
-                                tvCableRatingMetrics.setText(String.format(Locale.getDefault(), getString(R.string.message_6525729d9b),
-                                        result.maxCurrentMa, result.avgCurrentMa, result.stabilityPercent, result.avgPowerW));
-                            }
-                            Toast.makeText(MainActivity.this, R.string.message_6811b99e50, Toast.LENGTH_SHORT).show();
-                        });
-                    }
-
-                    @Override
-                    public void onError(String message) {
-                        runOnUiThread(() -> {
-                            btnTestCable.setText(R.string.copy_message_mainactivity_be8cd5b);
-                            btnTestCable.setEnabled(true);
-                            if (pbCableTest != null) {
-                                pbCableTest.setVisibility(View.GONE);
-                            }
-                            Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
-                        });
-                    }
-                });
-            });
-        }
-
-        updateSotView();
-        loadBatteryDrainApps();
-    }
-
-    private void updateSotView() {
-        if (tvSotDuration == null) return;
-        long sotMillis = SotHelper.getScreenOnTimeMillis(this);
-        tvSotDuration.setText(SotHelper.formatDuration(sotMillis));
-
-        if (tvSotTotalUsed != null) {
-            long lastUnplug = prefs.getSotLastUnplugTime();
-            long now = System.currentTimeMillis();
-            if (lastUnplug <= 0 || lastUnplug > now) {
-                tvSotTotalUsed.setText(R.string.copy_message_mainactivity_2449dca);
-            } else {
-                long diff = now - lastUnplug;
-                if (diff < 60000L) {
-                    tvSotTotalUsed.setText(R.string.copy_message_mainactivity_86480bc);
-                } else if (diff > 7 * 86400000L) {
-                    tvSotTotalUsed.setText(R.string.copy_message_mainactivity_8b189ff);
-                } else {
-                    tvSotTotalUsed.setText(SotHelper.formatDuration(diff));
-                }
-            }
-        }
-
-        if (tvSotUnplugInfo != null) {
-            int level = BatteryHelper.getBatteryPercentage(this);
-            tvSotUnplugInfo.setText(SotHelper.getUnplugSummary(this, level));
-        }
-
-        // Update Battery Estimator (On-screen & Mixed duration)
-        SotHelper.BatteryEstimate estimate = SotHelper.getBatteryEstimate(this);
-        if (tvSotEstimateScreenOn != null) {
-            tvSotEstimateScreenOn.setText(estimate.formattedSot);
-        }
-        if (tvSotEstimateMixed != null) {
-            tvSotEstimateMixed.setText(estimate.formattedMixed);
-        }
-        if (tvSotDrainRate != null) {
-            tvSotDrainRate.setText(estimate.formattedRate);
-        }
-
-        updateDrainChart();
-    }
-
-    private void updateDrainChart() {
-        if (chartBatteryDrain == null) return;
-        List<BatteryHistoryHelper.BatteryPoint> history = BatteryHistoryHelper.getHistory(this);
-        chartBatteryDrain.setData(history);
-
-        if (tvDrainChartSummary != null) {
-            BatteryHistoryHelper.DrainAnalysis analysis = BatteryHistoryHelper.analyzeDrain(history);
-            tvDrainChartSummary.setText(analysis.summary);
-            if (analysis.hasAbnormalDrain) {
-                tvDrainChartSummary.setTextColor(ContextCompat.getColor(this, R.color.neon_red));
-            } else {
-                tvDrainChartSummary.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            }
-        }
-    }
-
-    private boolean drainQueryRunning;
-    private void loadBatteryDrainApps() {
-        if (layoutDrainAppsContainer == null || tabBatteryScroll == null
-                || tabBatteryScroll.getVisibility() != View.VISIBLE || drainQueryRunning) return;
-
-        if (tvDrainAppsSubtitle != null) {
-            if (currentDrainFilter == BatteryUsageHelper.FILTER_SINCE_UNPLUG) {
-                tvDrainAppsSubtitle.setText(R.string.copy_message_mainactivity_e8e4966);
-            } else {
-                tvDrainAppsSubtitle.setText(R.string.copy_message_mainactivity_cc32f60);
-            }
-        }
-
-        boolean hasPerm = BatteryUsageHelper.hasUsageAccessPermission(this);
-        if (!hasPerm) {
-            if (layoutDrainPermNeeded != null) layoutDrainPermNeeded.setVisibility(View.VISIBLE);
-            layoutDrainAppsContainer.removeAllViews();
-            if (tvDrainAppsEmpty != null) tvDrainAppsEmpty.setVisibility(View.GONE);
-            return;
-        }
-
-        if (layoutDrainPermNeeded != null) layoutDrainPermNeeded.setVisibility(View.GONE);
-        if (tvDrainAppsEmpty != null) {
-            tvDrainAppsEmpty.setVisibility(View.VISIBLE);
-            tvDrainAppsEmpty.setText(R.string.copy_message_mainactivity_71d83d4);
-        }
-
-        drainQueryRunning = true;
-        final int filter = currentDrainFilter;
-        Context app = getApplicationContext();
-        new Thread(() -> {
-            List<BatteryUsageHelper.AppDrainItem> items = BatteryUsageHelper.getDrainApps(app, filter, 12);
-            runOnUiThread(() -> {
-                drainQueryRunning = false;
-                if (isFinishing() || isDestroyed()) return;
-                if (filter != currentDrainFilter) { loadBatteryDrainApps(); return; }
-                renderDrainAppsList(items);
-            });
-        }).start();
-    }
-
-    private void renderDrainAppsList(List<BatteryUsageHelper.AppDrainItem> items) {
-        if (layoutDrainAppsContainer == null) return;
-        layoutDrainAppsContainer.removeAllViews();
-
-        if (items == null || items.isEmpty()) {
-            if (tvDrainAppsEmpty != null) {
-                tvDrainAppsEmpty.setVisibility(View.VISIBLE);
-                tvDrainAppsEmpty.setText(R.string.copy_message_mainactivity_1212da6);
-            }
-            return;
-        }
-
-        if (tvDrainAppsEmpty != null) {
-            tvDrainAppsEmpty.setVisibility(View.GONE);
-        }
-
-        LayoutInflater inflater = LayoutInflater.from(this);
-
-        for (int i = 0; i < items.size(); i++) {
-            final BatteryUsageHelper.AppDrainItem item = items.get(i);
-            View itemView = inflater.inflate(R.layout.item_battery_drain_app, layoutDrainAppsContainer, false);
-
-            TextView tvRank = itemView.findViewById(R.id.item_tv_rank);
-            ImageView ivIcon = itemView.findViewById(R.id.item_iv_icon);
-            TextView tvName = itemView.findViewById(R.id.item_tv_name);
-            TextView tvDuration = itemView.findViewById(R.id.item_tv_duration);
-            TextView tvPercentage = itemView.findViewById(R.id.item_tv_percentage);
-            TextView tvEstBattery = itemView.findViewById(R.id.item_tv_est_battery);
-            ProgressBar pbProgress = itemView.findViewById(R.id.item_pb_progress);
-            MaterialButton btnStop = itemView.findViewById(R.id.item_btn_stop);
-
-            if (tvRank != null) tvRank.setText(Integer.toString(item.rank));
-
-            // App Icon
-            if (ivIcon != null) {
-                if (item.icon != null) {
-                    ivIcon.setImageDrawable(item.icon);
-                } else {
-                    ivIcon.setImageResource(R.drawable.ic_app_icon);
-                }
-            }
-
-            // App info
-            if (tvName != null) tvName.setText(item.appName);
-            if (tvDuration != null) tvDuration.setText(item.formattedTime);
-            if (tvPercentage != null) tvPercentage.setText("(" + item.percentage + "% thời gian)");
-            if (tvEstBattery != null) {
-                tvEstBattery.setText(R.string.copy_message_mainactivity_e0fc835);
-            }
-
-            // Progress bar
-            if (pbProgress != null) {
-                pbProgress.setMax(100);
-                pbProgress.setProgress(item.percentage);
-                int tintRes = item.percentage > 25 ? R.color.mi_orange : R.color.neon_cyan;
-                pbProgress.setProgressTintList(ColorStateList.valueOf(ContextCompat.getColor(this, tintRes)));
-            }
-
-            // Stop button (Compact close icon button)
-            if (btnStop != null) {
-                btnStop.setOnClickListener(v -> {
-                    BatteryUsageHelper.forceStopApp(MainActivity.this, item.packageName, (success, msg) -> {
-                        Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show();
-                        if (success) {
-                            btnStop.setIconResource(R.drawable.ic_check_circle);
-                            btnStop.setIconTint(ColorStateList.valueOf(ContextCompat.getColor(MainActivity.this, R.color.neon_green)));
-                            btnStop.setEnabled(false);
-                        }
-                    });
-                });
-            }
-
-            layoutDrainAppsContainer.addView(itemView);
-        }
-    }
-
-    private void updateBatteryDisplay() {
-        if (tvBatteryPercent == null) return;
-        BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryInfo(this);
-        int level = info.level;
-        boolean isCharging = info.isCharging;
-        int plugType = info.plugType;
-        float temp = info.temperature;
-        float volt = info.voltageMv / 1000.0f;
-
-        tvBatteryPercent.setText(level + "%");
-        tvBatteryTemp.setText(String.format(Locale.getDefault(), getString(R.string.message_5b83308024), temp));
-        tvBatteryVoltage.setText(String.format(Locale.getDefault(), getString(R.string.message_bb89f8fc80), volt));
-
-        if (isCharging) {
-            String plugStr = (plugType == BatteryManager.BATTERY_PLUGGED_AC) ? "Củ sạc tường (AC)"
-                    : (plugType == BatteryManager.BATTERY_PLUGGED_USB) ? "Cổng USB"
-                    : (plugType == BatteryManager.BATTERY_PLUGGED_WIRELESS) ? "Sạc không dây"
-                    : "Đang sạc";
-            tvBatteryPlugType.setText("Nguồn: " + plugStr);
-
-            String eta = info.formattedEta;
-            tvChargeEta.setText(eta != null ? eta : "Đang ước tính...");
-        } else {
-            tvBatteryPlugType.setText(R.string.copy_message_mainactivity_3fd46b5);
-            tvChargeEta.setText(R.string.copy_activity_main_tv_charge_eta_33e9bcd);
-        }
-
-        updateBatteryPowerRealtime();
-        updateChargingTesterUI(null);
-        updateSotView();
-    }
-
-    private void updateBatteryPowerRealtime() {
-        if (tvBatteryPower == null) return;
-        BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryInfo(this);
-        float powerW = info.powerWatt;
-        int currentMa = info.currentMa;
-        boolean isCharging = info.isCharging;
-
-        if (powerW > 0.0f) {
-            String prefix = isCharging ? "+" : "-";
-            tvBatteryPower.setText(String.format(Locale.getDefault(), getString(R.string.message_c640b6bc35), prefix, powerW));
-            tvBatteryPower.setTextColor(ContextCompat.getColor(this, isCharging ? R.color.neon_green : R.color.neon_cyan));
-        } else {
-            tvBatteryPower.setText(R.string.copy_message_mainactivity_b0249d6);
-            tvBatteryPower.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
-        }
-
-        if (tvChargingCurrentLabel != null) {
-            tvChargingCurrentLabel.setText(isCharging ? "🔌 Dòng sạc" : "🔋 Dòng xả");
-        }
-
-        if (tvChargingCurrentVal != null) {
-            if (currentMa > 0) {
-                String prefix = isCharging ? "+" : "";
-                tvChargingCurrentVal.setText(prefix + Math.abs(currentMa) + " mA");
-                tvChargingCurrentVal.setTextColor(ContextCompat.getColor(this, isCharging ? R.color.neon_green : R.color.neon_cyan));
-            } else {
-                tvChargingCurrentVal.setText(R.string.copy_activity_main_tv_charging_current_0e1ac1d);
-                tvChargingCurrentVal.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
-            }
-        }
-
-        // Battery Capacity & Health Specs
-        BatteryHelper.BatteryCapacityData capData = BatteryHelper.getBatteryCapacityData(this);
-        if (tvBatteryDesignCapacity != null) {
-            tvBatteryDesignCapacity.setText(capData.designMah > 0 ? capData.designMah + " mAh" : "Chưa có số đo");
-        }
-        if (tvBatteryActualCapacity != null) {
-            tvBatteryActualCapacity.setText(capData.actualMah > 0 ? capData.actualMah + " mAh (hệ thống)" : "Chưa có số đo");
-        }
-        if (tvBatteryCycleCount != null) {
-            if (capData.cycleCount >= 0) {
-                tvBatteryCycleCount.setText(capData.cycleCount + " chu kỳ");
-            } else {
-                tvBatteryCycleCount.setText(R.string.copy_message_mainactivity_928895a);
-            }
-        }
-    }
-
-    private void updateChargingTesterUI(ChargingTesterHelper.RealtimeChargingState overrideState) {
-        ChargingTesterHelper.RealtimeChargingState state = overrideState != null
-                ? overrideState
-                : ChargingTesterHelper.getRealtimeChargingState(this);
-
-        if (tvChargingProtocolBadge != null) {
-            tvChargingProtocolBadge.setText(state.protocolBadge);
-            tvChargingProtocolBadge.setTextColor(ContextCompat.getColor(this, state.protocolColor));
-        }
-
-        if (tvChargingCurrentLabel != null) {
-            tvChargingCurrentLabel.setText(state.isCharging ? "🔌 Dòng sạc" : "🔋 Dòng xả");
-        }
-
-        if (tvChargingCurrentVal != null && state.currentMa <= 0) tvChargingCurrentVal.setText(R.string.copy_message_mainactivity_b0249d6);
-        if (tvChargingCurrentVal != null && state.currentMa > 0) {
-            String prefix = state.isCharging ? "+" : "";
-            tvChargingCurrentVal.setText(prefix + state.currentMa + " mA");
-            tvChargingCurrentVal.setTextColor(ContextCompat.getColor(this, state.isCharging ? R.color.neon_green : R.color.neon_cyan));
-        }
-    }
-
     private void registerBatteryMonitorReceiver() {
-        if (batteryReceiver == null) {
-            batteryReceiver = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent intent) {
-                    if (tabBatteryScroll != null && tabBatteryScroll.getVisibility() == View.VISIBLE) updateBatteryDisplay();
-                    if (tabDeviceScroll != null && tabDeviceScroll.getVisibility() == View.VISIBLE) updateDeviceSpecsDisplay();
-                }
-            };
-            IntentFilter filter = new IntentFilter();
-            filter.addAction(Intent.ACTION_BATTERY_CHANGED);
-            filter.addAction(Intent.ACTION_POWER_CONNECTED);
-            filter.addAction(Intent.ACTION_POWER_DISCONNECTED);
-            registerReceiver(batteryReceiver, filter);
-        }
+        if (batteryReceiver != null) return;
+        batteryReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                int destination = navigation.selected();
+                if (destination == R.id.nav_home) overview.refresh();
+                if (destination == R.id.nav_battery) battery.refreshVisible();
+            }
+        };
+        IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+        filter.addAction(Intent.ACTION_POWER_CONNECTED);
+        filter.addAction(Intent.ACTION_POWER_DISCONNECTED);
+        registerReceiver(batteryReceiver, filter);
     }
 
     private void unregisterBatteryMonitorReceiver() {
-        if (batteryReceiver != null) {
-            try {
-                unregisterReceiver(batteryReceiver);
-            } catch (Exception ignored) {
-            }
-            batteryReceiver = null;
-        }
-    }
-
-    private int batteryRealtimeTickCounter = 0;
-
-    private void startBatteryRealtimeTicker() {
-        if (tabBatteryScroll == null || tabBatteryScroll.getVisibility() != View.VISIBLE) return;
-        if (batteryTickerRunnable == null) {
-            batteryRealtimeTickCounter = 0;
-            batteryTickerRunnable = new Runnable() {
-                @Override
-                public void run() {
-                    updateBatteryPowerRealtime();
-                    updateChargingTesterUI(null);
-                    batteryRealtimeTickCounter++;
-                    if (batteryRealtimeTickCounter % 3 == 0) {
-                        updateSotView();
-                    }
-                    batteryTickerHandler.postDelayed(this, 5000);
-                }
-            };
-            batteryTickerHandler.postDelayed(batteryTickerRunnable, 5000);
-        }
-    }
-
-    private void stopBatteryRealtimeTicker() {
-        if (batteryTickerRunnable != null) {
-            batteryTickerHandler.removeCallbacks(batteryTickerRunnable);
-            batteryTickerRunnable = null;
-        }
+        if (batteryReceiver == null) return;
+        unregisterReceiver(batteryReceiver);
+        batteryReceiver = null;
     }
 
     // =========================================================================
@@ -3641,90 +1451,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupThemeSelection() {
-        updateThemeButtonsHighlight(prefs.getAppThemeMode());
-
-        if (btnThemeSystem != null) {
-            btnThemeSystem.setOnClickListener(v -> selectTheme(PreferencesHelper.THEME_MODE_SYSTEM));
-        }
-        if (btnThemeLight != null) {
-            btnThemeLight.setOnClickListener(v -> selectTheme(PreferencesHelper.THEME_MODE_LIGHT));
-        }
-        if (btnThemeDark != null) {
-            btnThemeDark.setOnClickListener(v -> selectTheme(PreferencesHelper.THEME_MODE_DARK));
-        }
-
-        MaterialButton btnSettingsCustomizeWidget = findViewById(R.id.btn_settings_customize_widget);
-        if (btnSettingsCustomizeWidget != null) {
-            btnSettingsCustomizeWidget.setOnClickListener(v -> showWidgetCustomizeDialog());
-        }
-    }
-
-    private void selectTheme(int mode) {
-        prefs.setAppThemeMode(mode);
-        updateThemeButtonsHighlight(mode);
-        int nightMode;
-        switch (mode) {
-            case PreferencesHelper.THEME_MODE_LIGHT:
-                nightMode = AppCompatDelegate.MODE_NIGHT_NO;
-                break;
-            case PreferencesHelper.THEME_MODE_DARK:
-                nightMode = AppCompatDelegate.MODE_NIGHT_YES;
-                break;
-            case PreferencesHelper.THEME_MODE_SYSTEM:
-            default:
-                nightMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
-                break;
-        }
-        if (AppCompatDelegate.getDefaultNightMode() != nightMode) {
-            AppCompatDelegate.setDefaultNightMode(nightMode);
-        } else {
-            recreate();
-        }
-    }
-
-    private void updateThemeButtonsHighlight(int mode) {
-        int activeBg = ContextCompat.getColor(this, R.color.mi_orange);
-        int inactiveBg = ContextCompat.getColor(this, R.color.card_highlight);
-        int activeText = ContextCompat.getColor(this, R.color.white);
-        int inactiveText = ContextCompat.getColor(this, R.color.text_primary);
-        int strokeColor = ContextCompat.getColor(this, R.color.card_dark_stroke);
-
-        if (btnThemeSystem != null) {
-            boolean isSel = mode == PreferencesHelper.THEME_MODE_SYSTEM;
-            btnThemeSystem.setBackgroundTintList(ColorStateList.valueOf(isSel ? activeBg : inactiveBg));
-            btnThemeSystem.setTextColor(isSel ? activeText : inactiveText);
-            btnThemeSystem.setStrokeColor(ColorStateList.valueOf(strokeColor));
-            btnThemeSystem.setStrokeWidth(isSel ? 0 : 2);
-        }
-        if (btnThemeLight != null) {
-            boolean isSel = mode == PreferencesHelper.THEME_MODE_LIGHT;
-            btnThemeLight.setBackgroundTintList(ColorStateList.valueOf(isSel ? activeBg : inactiveBg));
-            btnThemeLight.setTextColor(isSel ? activeText : inactiveText);
-            btnThemeLight.setStrokeColor(ColorStateList.valueOf(strokeColor));
-            btnThemeLight.setStrokeWidth(isSel ? 0 : 2);
-        }
-        if (btnThemeDark != null) {
-            boolean isSel = mode == PreferencesHelper.THEME_MODE_DARK;
-            btnThemeDark.setBackgroundTintList(ColorStateList.valueOf(isSel ? activeBg : inactiveBg));
-            btnThemeDark.setTextColor(isSel ? activeText : inactiveText);
-            btnThemeDark.setStrokeColor(ColorStateList.valueOf(strokeColor));
-            btnThemeDark.setStrokeWidth(isSel ? 0 : 2);
-        }
-
-        if (tvThemeCurrentBadge != null) {
-            switch (mode) {
-                case PreferencesHelper.THEME_MODE_LIGHT:
-                    tvThemeCurrentBadge.setText(R.string.copy_activity_main_btn_theme_light_55942c0);
-                    break;
-                case PreferencesHelper.THEME_MODE_DARK:
-                    tvThemeCurrentBadge.setText(R.string.copy_activity_main_btn_theme_dark_ca1dd55);
-                    break;
-                case PreferencesHelper.THEME_MODE_SYSTEM:
-                default:
-                    tvThemeCurrentBadge.setText(R.string.copy_activity_main_tv_theme_current_bad_d90f70a);
-                    break;
-            }
-        }
+        MaterialButtonToggleGroup theme = findViewById(R.id.settings_theme_group);
+        int buttonId = switch (prefs.getAppThemeMode()) {
+            case PreferencesHelper.THEME_MODE_LIGHT -> R.id.btn_theme_light;
+            case PreferencesHelper.THEME_MODE_DARK -> R.id.btn_theme_dark;
+            default -> R.id.btn_theme_system;
+        };
+        theme.check(buttonId);
+        theme.addOnButtonCheckedListener((group, id, checked) -> {
+            if (!checked) return;
+            int mode = id == R.id.btn_theme_light ? PreferencesHelper.THEME_MODE_LIGHT
+                    : id == R.id.btn_theme_dark ? PreferencesHelper.THEME_MODE_DARK : PreferencesHelper.THEME_MODE_SYSTEM;
+            prefs.setAppThemeMode(mode);
+            applyAppTheme(mode);
+        });
+        findViewById(R.id.btn_settings_customize_widget).setOnClickListener(v -> showWidgetCustomizeDialog());
     }
 
     private void updateSettingsVersionDisplay() {
@@ -3766,114 +1507,58 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupShizukuControls() {
-        if (btnShizukuGrantAuto != null) {
-            btnShizukuGrantAuto.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (!ShizukuHelper.isShizukuInstalled(MainActivity.this)) {
-                        Toast.makeText(MainActivity.this, R.string.message_353552eac6, Toast.LENGTH_SHORT).show();
-                        ShizukuHelper.openShizukuDownload(MainActivity.this);
-                        return;
-                    }
-                    if (!ShizukuHelper.isShizukuRunning()) {
-                        Toast.makeText(MainActivity.this, R.string.message_953a8dc535, Toast.LENGTH_LONG).show();
-                        ShizukuHelper.openShizukuApp(MainActivity.this);
-                        return;
-                    }
-                    if (!ShizukuHelper.hasShizukuPermission()) {
-                        ShizukuHelper.requestShizukuPermission(MainActivity.this);
-                        return;
-                    }
+        btnShizukuGrantAuto.setOnClickListener(v -> {
+            if (!ShizukuHelper.isShizukuRunning()) {
+                updateShizukuDisplay();
+                return;
+            }
+            if (!ShizukuHelper.hasShizukuPermission()) {
+                ShizukuHelper.requestShizukuPermission(this);
+                return;
+            }
 
-                    btnShizukuGrantAuto.setEnabled(false);
-                    btnShizukuGrantAuto.setText(R.string.copy_message_mainactivity_03b2957);
-                    ShizukuHelper.grantSecureSettings(MainActivity.this, new ShizukuHelper.CommandCallback() {
-                        @Override
-                        public void onComplete(final boolean success, final String message) {
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    btnShizukuGrantAuto.setEnabled(true);
-                                    btnShizukuGrantAuto.setText(R.string.btn_shizuku_grant_auto);
-                                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
-                                    if (refreshNotificationSheetState != null) refreshNotificationSheetState.run();
-                                    updateShizukuDisplay();
-                                    updateDeviceSpecsDisplay();
-                                    updateToolsCardSummaries();
-                                }
-                            });
-                        }
-                    });
-                }
-            });
-        }
-
-        if (btnShizukuOpen != null) {
-            btnShizukuOpen.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (ShizukuHelper.isShizukuInstalled(MainActivity.this)) {
-                        ShizukuHelper.openShizukuApp(MainActivity.this);
-                    } else {
-                        ShizukuHelper.openShizukuDownload(MainActivity.this);
-                    }
-                }
-            });
-        }
-
-        updateShizukuDisplay();
+            grantingSecureSettings = true;
+            updateShizukuDisplay();
+            ShizukuHelper.grantSecureSettings(this, (success, message) -> runOnUiThread(() -> {
+                grantingSecureSettings = false;
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                refreshShizukuConnections();
+            }));
+        });
+        btnShizukuOpen.setOnClickListener(v -> {
+            if (ShizukuHelper.isShizukuInstalled(this)) ShizukuHelper.openShizukuApp(this);
+            else ShizukuHelper.openShizukuDownload(this);
+        });
     }
 
     private void updateShizukuDisplay() {
         if (tvShizukuStatus == null) return;
         boolean installed = ShizukuHelper.isShizukuInstalled(this);
         boolean running = ShizukuHelper.isShizukuRunning();
-        boolean hasPerm = ShizukuHelper.hasShizukuPermission();
+        boolean authorized = ShizukuHelper.hasShizukuPermission();
+        boolean secure = authorized && SystemClockHelper.hasSecureSettingsPermission(this);
 
-        if (hasPerm) {
-            boolean hasSecure = SystemClockHelper.hasSecureSettingsPermission(this);
-            tvShizukuStatus.setText(R.string.shizuku_status_granted);
-            tvShizukuStatus.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-            if (tvShizukuBadge != null) {
-                tvShizukuBadge.setText(R.string.copy_message_mainactivity_7cb8388);
-                tvShizukuBadge.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-            }
-            if (btnShizukuGrantAuto != null) {
-                if (hasSecure) {
-                    btnShizukuGrantAuto.setText(R.string.shizuku_all_ready);
-                    btnShizukuGrantAuto.setEnabled(false);
-                    btnShizukuGrantAuto.setAlpha(0.6f);
-                } else {
-                    btnShizukuGrantAuto.setText(R.string.shizuku_grant_secure_btn);
-                    btnShizukuGrantAuto.setEnabled(true);
-                    btnShizukuGrantAuto.setAlpha(1.0f);
-                }
-            }
+        int status;
+        int statusColor;
+        if (authorized) {
+            status = secure ? R.string.shizuku_all_ready : R.string.shizuku_status_granted;
+            statusColor = R.color.neon_green;
         } else if (running) {
-            tvShizukuStatus.setText(R.string.shizuku_status_running_no_perm);
-            tvShizukuStatus.setTextColor(ContextCompat.getColor(this, R.color.neon_yellow));
-            if (tvShizukuBadge != null) {
-                tvShizukuBadge.setText(R.string.copy_message_mainactivity_4c944b7);
-                tvShizukuBadge.setTextColor(ContextCompat.getColor(this, R.color.neon_yellow));
-            }
-            if (btnShizukuGrantAuto != null) {
-                btnShizukuGrantAuto.setText(R.string.copy_message_mainactivity_ade013c);
-                btnShizukuGrantAuto.setEnabled(true);
-                btnShizukuGrantAuto.setAlpha(1.0f);
-            }
+            status = R.string.shizuku_status_running_no_perm;
+            statusColor = R.color.neon_yellow;
         } else {
-            tvShizukuStatus.setText(installed ? "🟡 Shizuku đã cài nhưng chưa Khởi chạy (Start)" : getString(R.string.shizuku_status_not_running));
-            tvShizukuStatus.setTextColor(ContextCompat.getColor(this, installed ? R.color.neon_yellow : R.color.neon_red));
-            if (tvShizukuBadge != null) {
-                tvShizukuBadge.setText(installed ? "Chưa Start" : "Chưa cài đặt");
-                tvShizukuBadge.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
-            }
-            if (btnShizukuGrantAuto != null) {
-                btnShizukuGrantAuto.setText(R.string.btn_shizuku_grant_auto);
-                btnShizukuGrantAuto.setEnabled(true);
-                btnShizukuGrantAuto.setAlpha(1.0f);
-            }
+            status = installed ? R.string.shizuku_inactive_short : R.string.shizuku_not_installed;
+            statusColor = R.color.text_secondary;
         }
+        tvShizukuStatus.setText(status);
+        tvShizukuStatus.setTextColor(ContextCompat.getColor(this, statusColor));
+
+        btnShizukuGrantAuto.setVisibility(running && !secure ? View.VISIBLE : View.GONE);
+        btnShizukuGrantAuto.setEnabled(!grantingSecureSettings);
+        btnShizukuGrantAuto.setText(grantingSecureSettings ? R.string.copy_message_mainactivity_03b2957
+                : authorized ? R.string.shizuku_grant_secure_btn : R.string.shizuku_grant_app_access);
+        btnShizukuOpen.setText(installed ? R.string.btn_shizuku_open : R.string.shizuku_install_action);
     }
 
     private void syncNotificationMonitoring() {
@@ -3913,35 +1598,6 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = new Intent(this, FloatingClockService.class);
         intent.setAction(FloatingClockService.ACTION_STOP);
         startService(intent);
-    }
-
-    private void startFloatingGameHudService() {
-        try {
-            Intent intent = new Intent(this, FloatingGameHudService.class);
-            ContextCompat.startForegroundService(this, intent);
-        } catch (Throwable t) {
-            Toast.makeText(this, "Không thể khởi động Game HUD: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void stopFloatingGameHudService() {
-        try {
-            Intent intent = new Intent(this, FloatingGameHudService.class);
-            intent.setAction(FloatingGameHudService.ACTION_STOP);
-            startService(intent);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private void reloadGameHudSettings() {
-        if (prefs != null && prefs.isGameHudEnabled()) {
-            try {
-                Intent intent = new Intent(this, FloatingGameHudService.class);
-                intent.setAction(FloatingGameHudService.ACTION_RELOAD_SETTINGS);
-                startService(intent);
-            } catch (Throwable ignored) {
-            }
-        }
     }
 
     @Override
@@ -3985,22 +1641,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (refreshBatteryAlertPermissionState != null) refreshBatteryAlertPermissionState.run();
-        updateDeviceSpecsDisplay();
-        updateToolsCardSummaries();
-        if (tabBatteryScroll.getVisibility() == View.VISIBLE) {
-            updateBatteryDisplay();
-            loadBatteryDrainApps();
-        }
-        updateShizukuDisplay();
-        if (refreshDnsSheetState != null) refreshDnsSheetState.run();
-        if (refreshHzSheetState != null) refreshHzSheetState.run();
-        if (refreshNotificationSheetState != null) refreshNotificationSheetState.run();
-        if (refreshGameFpsSheetState != null) {
-            refreshGameFpsSheetState.run();
-        }
+        resumed = true;
+        onDestinationSelected(navigation.selected());
+        refreshOpenSheets();
         registerBatteryMonitorReceiver();
-        startBatteryRealtimeTicker();
 
         if (prefs != null && System.currentTimeMillis() - prefs.getLastUpdateCheckTime() > 30 * 60 * 1000L) {
             UpdateHelper.checkForUpdate(this, false);
@@ -4010,20 +1654,21 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        resumed = false;
         unregisterBatteryMonitorReceiver();
-        stopBatteryRealtimeTicker();
+        if (battery != null) battery.show(false);
         BatteryHelper.stopPreviewTone();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        stopBatteryRealtimeTicker();
+        if (battery != null) battery.destroy();
         refreshBatteryAlertPermissionState = null;
         refreshDnsSheetState = null;
         refreshHzSheetState = null;
-        refreshNotificationSheetState = null;
-        refreshGameFpsSheetState = null;
+        notificationTools.destroy();
+        gameTools.destroy();
         try {
             Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener);
             Shizuku.removeBinderReceivedListener(shizukuBinderReceivedListener);
@@ -4035,8 +1680,12 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        if (bottomNav != null) {
-            outState.putInt("active_tab_id", bottomNav.getSelectedItemId());
-        }
+        outState.putInt("active_tab_id", navigation.selected());
+        outState.putInt("tool_category", catalog == null ? savedToolCategory : catalog.selectedCategory().ordinal());
+        outState.putString("tool_query", catalog == null ? savedToolQuery : catalog.query());
+        outState.putBoolean("device_details_expanded", overview.isDetailsExpanded());
+        Bundle state = batteryState == null ? new Bundle() : batteryState;
+        if (battery != null) battery.saveState(state);
+        outState.putBundle("battery_state", state);
     }
 }

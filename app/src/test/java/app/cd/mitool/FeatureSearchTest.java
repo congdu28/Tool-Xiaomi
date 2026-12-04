@@ -19,4 +19,10 @@ public class FeatureSearchTest {
         assertFalse(FeatureSearch.matches("dns dong ho", "DNS riêng tư"));
         assertFalse(FeatureSearch.matches("missing", "Cảnh báo pin"));
     }
+
+    @Test public void punctuationBetweenWordsDoesNotPreventAMatch() {
+        assertTrue(FeatureSearch.matches("dns/adguard", "DNS riêng tư · AdGuard"));
+        assertTrue(FeatureSearch.matches("sac-pin", "Cảnh báo pin và sạc"));
+        assertFalse(FeatureSearch.matches("adguard/dong ho", "DNS riêng tư · AdGuard"));
+    }
 }

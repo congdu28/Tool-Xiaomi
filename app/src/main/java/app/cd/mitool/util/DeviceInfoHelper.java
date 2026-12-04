@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DeviceInfoHelper {
 
@@ -178,25 +179,26 @@ public class DeviceInfoHelper {
         SOC_MAP.put("6765", "Helio G36 / G35");
     }
 
-    public static String getSystemProperty(String propName) {
-        String line = null;
-        BufferedReader input = null;
+    private static final Map<String, String> READ_ONLY_PROPERTIES = new ConcurrentHashMap<>();
+
+    private static String getSystemProperty(String name) {
+        String value = READ_ONLY_PROPERTIES.computeIfAbsent(name, DeviceInfoHelper::readSystemProperty);
+        return value == null || value.isEmpty() ? null : value;
+    }
+
+    private static String readSystemProperty(String name) {
+        Process process = null;
         try {
-            java.lang.Process p = Runtime.getRuntime().exec("getprop " + propName);
-            input = new BufferedReader(new InputStreamReader(p.getInputStream()), 1024);
-            line = input.readLine();
-            input.close();
-        } catch (IOException ex) {
-            return null;
-        } finally {
-            if (input != null) {
-                try {
-                    input.close();
-                } catch (IOException ignored) {
-                }
+            process = new ProcessBuilder("getprop", name).redirectErrorStream(true).start();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+                String value = reader.readLine();
+                return value == null ? "" : value.trim();
             }
+        } catch (IOException | SecurityException e) {
+            return "";
+        } finally {
+            if (process != null) process.destroy();
         }
-        return (line != null && !line.trim().isEmpty()) ? line.trim() : null;
     }
 
     public static String getDeviceMarketName() {
@@ -297,7 +299,7 @@ public class DeviceInfoHelper {
             if (upper.startsWith("MT")) return "MediaTek Inc.";
         }
 
-        return "Qualcomm Technologies, Inc.";
+        return "Không rõ";
     }
 
     public static String getCpuPlatform() {

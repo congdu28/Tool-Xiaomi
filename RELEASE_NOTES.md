@@ -1,9 +1,10 @@
-# Mi Tool v1.0.68 — Thêm nút mở nhanh ứng dụng Bảo mật Xiaomi
+# Mi Tool v1.0.69 — Thiết kế lại giao diện và điều hướng
 
-- Thêm nút **Mở Bảo mật Xiaomi** (`com.miui.securitycenter`) tại 2 vị trí tiện thao tác:
-  - Ngay mục **Thao tác nhanh** trên tab **Tổng quan** (mở nhanh 1 chạm).
-  - Đầu danh sách **Lối tắt hệ thống** trong tab **Tiện ích**.
-- Hỗ trợ cơ chế dự phòng đa ROM MIUI/HyperOS (tự dò launch intent chuẩn và fallback về các Activity chính của Bảo mật Xiaomi).
-- Kiểm tra tự động bằng unit test, lint và bản dựng Release APK qua GitHub Actions.
+- Tổng quan hiển thị nhanh tình trạng pin, RAM và Shizuku, kèm lối tắt đến các thao tác thường dùng. Thông số thiết bị có thể mở khi cần.
+- Tiện ích được gom theo nhóm, có bộ lọc và tìm kiếm tiếng Việt không dấu cùng các tên gọi quen thuộc như Hz, RAM, AdGuard và Joyose.
+- Mục Pin có hai phần Pin & sạc và Mức sử dụng. Phép đo dùng số liệu phía pin. Đặt lại phiên dùng pin và dừng ứng dụng có bước xác nhận.
+- Cài đặt sắp xếp theo quyền, cá nhân hóa và phiên bản. Các bảng tiện ích có đầu trang và nút đóng thống nhất, với nút áp dụng cố định ở bảng thông báo.
+- Tách mã điều hướng, thiết bị, pin, trò chơi và thông báo. Tải màn hình khi mở và giảm đọc dữ liệu khi màn hình đang ẩn.
+- Widget thời gian bật màn hình dẫn thẳng tới Mức sử dụng. Cải thiện xác minh quyền hiển thị trước khi bật Game HUD.
 
-Tải **Mi-Tool-v1.0.68-Release.apk** sau khi quy trình Build and Release APK trên GitHub Actions hoàn tất.
+Tải **Mi-Tool-v1.0.69-Release.apk** trên GitHub Releases.

@@ -1,20 +1,26 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-  <color name="mi_orange">#D94E00</color>
+  <color name="mi_orange">#B94312</color>
   <color name="mi_orange_dark">#B33F00</color>
   <color name="mi_orange_light">#FFF1E6</color>
-  <color name="bg_dark">#F5F7FA</color>
-  <color name="card_dark">#FFFFFF</color>
-  <color name="card_dark_stroke">#E2E8F0</color>
-  <color name="card_highlight">#F1F5F9</color>
-  <color name="text_primary">#0F172A</color>
-  <color name="text_secondary">#475569</color>
-  <color name="text_muted">#64748B</color>
+  <color name="bg_dark">#F8F5F0</color>
+  <color name="card_dark">#FFFCF8</color>
+  <color name="card_dark_stroke">#E4DCD3</color>
+  <color name="card_highlight">#F1EBE4</color>
+  <color name="text_primary">#211B18</color>
+  <color name="text_secondary">#524842</color>
+  <color name="text_muted">#6D5E56</color>
+  <color name="overview_hero">#392318</color>
+  <color name="overview_hero_control">#58392A</color>
+  <color name="overview_hero_ripple">#35FFB78C</color>
+  <color name="overview_hero_text">#FFF8F2</color>
+  <color name="overview_hero_secondary">#EDD0C0</color>
+  <color name="overview_hero_accent">#FFB78C</color>
   <color name="white">#FFFFFF</color>
   <color name="black">#000000</color>
-  <color name="neon_green">#059669</color>
+  <color name="neon_green">#087450</color>
   <color name="neon_yellow">#B45309</color>
-  <color name="neon_cyan">#0284C7</color>
+  <color name="neon_cyan">#075C88</color>
   <color name="neon_red">#DC2626</color>
   <color name="badge_green_bg">#18059669</color>
   <color name="badge_green_stroke">#33059669</color>

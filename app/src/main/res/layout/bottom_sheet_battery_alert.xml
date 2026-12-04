@@ -22,23 +22,16 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp">
 
-        <TextView
+        <TextView style="@style/TextAppearance.MiTool.SheetTitle" android:accessibilityHeading="true"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/feature_alerts"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
+            android:text="@string/feature_alerts" />
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/sheet_close"
-            style="@style/Widget.MiTool.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/action_close"
-            android:minHeight="48dp"
-            android:text="@string/action_close" />
+            style="@style/Widget.MiTool.SheetClose"
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView

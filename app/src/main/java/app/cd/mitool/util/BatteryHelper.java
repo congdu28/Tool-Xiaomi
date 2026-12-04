@@ -19,6 +19,8 @@ public class BatteryHelper {
 
     public static class BatteryInfo {
         public int level; // 0 - 100
+        public boolean hasLevel;
+        public boolean hasTemperature;
         public boolean isCharging;
         public boolean isPlugged;
         public boolean isFull;
@@ -50,18 +52,19 @@ public class BatteryHelper {
 
         int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
         int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-        if (level >= 0 && scale > 0) {
-            info.level = Math.round((level / (float) scale) * 100);
+        info.hasLevel = level >= 0 && scale > 0;
+        if (info.hasLevel) {
+            info.level = Math.min(100, Math.round((level / (float) scale) * 100));
         } else {
             info.level = 0;
         }
 
         int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-        info.isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING;
         info.isFull = status == BatteryManager.BATTERY_STATUS_FULL || info.level >= 100;
 
         int plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1);
         info.isPlugged = plugged > 0;
+        info.isCharging = info.isPlugged && status == BatteryManager.BATTERY_STATUS_CHARGING;
         info.plugType = plugged;
         switch (plugged) {
             case BatteryManager.BATTERY_PLUGGED_AC:
@@ -79,6 +82,7 @@ public class BatteryHelper {
         }
 
         int rawTemp = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
+        info.hasTemperature = intent.hasExtra(BatteryManager.EXTRA_TEMPERATURE);
         info.temperature = rawTemp / 10.0f;
 
         info.voltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
@@ -110,7 +114,7 @@ public class BatteryHelper {
 
         if (bm != null) {
             currentNow = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && (info.isCharging || status == BatteryManager.BATTERY_STATUS_CHARGING)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && info.isCharging) {
                 try {
                     systemRemainingMs = bm.computeChargeTimeRemaining();
                 } catch (Exception ignored) {

@@ -3,5 +3,5 @@
   <item android:id="@+id/nav_home" android:icon="@drawable/ic_device" android:title="@string/overview_title" />
   <item android:id="@+id/nav_tools" android:icon="@drawable/ic_tools" android:title="@string/tools_title" />
   <item android:id="@+id/nav_battery" android:icon="@drawable/ic_battery_bolt" android:title="@string/copy_navigation_9c91841" />
-  <item android:id="@+id/nav_settings" android:icon="@drawable/ic_settings" android:title="@string/copy_activity_main_text_01f3f39" />
+  <item android:id="@+id/nav_settings" android:icon="@drawable/ic_settings" android:title="@string/settings_title" />
 </menu>
