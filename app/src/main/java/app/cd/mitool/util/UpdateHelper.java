@@ -1,16 +1,16 @@
 package app.cd.mitool.util;
 
 import android.Manifest;
-import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.DownloadManager;
-import android.content.BroadcastReceiver;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -18,648 +18,295 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
-import android.widget.FrameLayout;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.util.Log;
 
-import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.FileProvider;
-
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
-import java.io.File;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import app.cd.mitool.MainActivity;
 import app.cd.mitool.R;
+import app.cd.mitool.receiver.UpdateCheckReceiver;
 
-public class UpdateHelper {
-
-    public static final String CHANNEL_ID_UPDATE = "mitool_update_channel";
-    public static final int NOTIFICATION_ID_UPDATE = 8802;
+public final class UpdateHelper {
+    private static final String RELEASE_API = "https://api.github.com/repos/congdu28/Tool-Xiaomi/releases/latest";
+    private static final String PREFS = "mi_tool_update";
+    private static final String CHECKED_AT = "checked_at";
+    private static final String ATTEMPTED_AT = "attempted_at";
+    private static final String TAG = "tag";
+    private static final String NOTES = "notes";
+    private static final String APK_BYTES = "apk_bytes";
+    private static final String ETAG = "etag";
+    private static final String POSTED_TAG = "posted_tag";
+    private static final String DOWNLOAD_TAG = "download_tag";
+    private static final String DOWNLOAD_ID = "download_id";
+    private static final String CHANNEL_ID = "mitool_update_channel";
+    private static final int UPDATE_NOTIFICATION = 8802;
     public static final String EXTRA_OPEN_UPDATE_DIALOG = "open_update_dialog";
-    public static final String EXTRA_UPDATE_TAG = "update_tag";
-    public static final String EXTRA_UPDATE_BODY = "update_body";
-    public static final String EXTRA_UPDATE_URL = "update_url";
 
-    private static final String GITHUB_RELEASE_API = "https://api.github.com/repos/congdu28/Tool-Xiaomi/releases/latest";
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final List<CheckListener> waiting = new ArrayList<>();
+    private static boolean checking;
+
+    public enum Check { FOREGROUND, BACKGROUND, MANUAL }
+    public enum Download { NONE, ACTIVE, READY, FAILED }
+    public record CheckResult(UpdateRelease available, long checkedAt, boolean failed) {}
+    public interface CheckListener { void onResult(CheckResult result); }
+
+    private UpdateHelper() {}
+
+    private static SharedPreferences preferences(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
 
     public static String getCurrentVersion(Context context) {
         try {
-            if (context != null) {
-                return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+            return UpdateRelease.normalizeTag(context.getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0).versionName);
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+    }
+
+    public static long lastCheckedAt(Context context) {
+        return preferences(context).getLong(CHECKED_AT, 0);
+    }
+
+    private static UpdateRelease cachedRelease(SharedPreferences prefs) {
+        String tag = UpdateRelease.normalizeTag(prefs.getString(TAG, null));
+        return tag == null ? null : new UpdateRelease(tag, prefs.getString(NOTES, ""), prefs.getLong(APK_BYTES, 0));
+    }
+
+    public static CheckResult cachedResult(Context context) {
+        SharedPreferences prefs = preferences(context);
+        long checked = prefs.getLong(CHECKED_AT, 0);
+        return cachedResult(context, prefs, prefs.getLong(ATTEMPTED_AT, 0) > checked);
+    }
+
+    private static CheckResult cachedResult(Context context, SharedPreferences prefs, boolean failed) {
+        UpdateRelease latest = cachedRelease(prefs);
+        UpdateRelease available = latest != null && latest.isNewerThan(getCurrentVersion(context)) ? latest : null;
+        return new CheckResult(available, prefs.getLong(CHECKED_AT, 0), failed);
+    }
+
+    public static void check(Context context, Check source, CheckListener listener) {
+        Context app = context.getApplicationContext();
+        MAIN.post(() -> {
+            if (checking) {
+                if (listener != null) waiting.add(listener);
+                return;
             }
-        } catch (Throwable ignored) {
-        }
-        return "1.0.55";
-    }
+            SharedPreferences prefs = preferences(app);
+            long now = System.currentTimeMillis();
+            if (source != Check.MANUAL && !UpdatePolicy.shouldCheck(source == Check.FOREGROUND, now,
+                    prefs.getLong(CHECKED_AT, 0), prefs.getLong(ATTEMPTED_AT, 0))) {
+                CheckResult result = cachedResult(app);
+                publishNotification(app, result.available());
+                if (listener != null) listener.onResult(result);
+                return;
+            }
 
-    public static String getCurrentVersion() {
-        return "1.0.55";
-    }
-
-    private static final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private static final Handler mainHandler = new Handler(Looper.getMainLooper());
-
-    public interface CheckCallback {
-        void onResult(boolean hasUpdate, String latestTag, String changelog, String downloadUrl);
-    }
-
-    public interface UpdateCheckListener {
-        void onStart();
-        void onFinished(boolean hasUpdate, boolean success);
-    }
-
-    public static void checkForUpdate(final Context context, final boolean isManualCheck) {
-        checkForUpdate(context, isManualCheck, null);
-    }
-
-    private static synchronized boolean reserveAutomaticCheck(Context context) {
-        PreferencesHelper prefs = new PreferencesHelper(context);
-        long now = System.currentTimeMillis();
-        if (!MonitoringPolicy.automaticUpdateDue(now, prefs.getLastAutomaticUpdateAttempt())
-                || !MonitoringPolicy.automaticUpdateDue(now, prefs.getLastUpdateCheckTime())) return false;
-        prefs.setLastAutomaticUpdateAttempt(now);
-        return true;
-    }
-
-    public static void checkForUpdate(final Context context, final boolean isManualCheck, final UpdateCheckListener listener) {
-        if (context == null || (!isManualCheck && !reserveAutomaticCheck(context))) return;
-        if (listener != null) {
-            listener.onStart();
-        }
-        executor.execute(new Runnable() {
-            @Override
-            public void run() {
-                HttpURLConnection conn = null;
+            checking = true;
+            if (listener != null) waiting.add(listener);
+            // Store the attempt before starting I/O so rapid resumes and background triggers coalesce.
+            prefs.edit().putLong(ATTEMPTED_AT, now).apply();
+            WORKER.execute(() -> {
+                boolean failed = false;
                 try {
-                    URL url = new URL(GITHUB_RELEASE_API);
-                    conn = (HttpURLConnection) url.openConnection();
-                    conn.setRequestMethod("GET");
-                    conn.setRequestProperty("Accept", "application/vnd.github.v3+json");
-                    conn.setRequestProperty("User-Agent", "MiTool-Android");
-                    conn.setConnectTimeout(8000);
-                    conn.setReadTimeout(8000);
-
-                    int responseCode = conn.getResponseCode();
-                    if (responseCode == 200) {
-                        StringBuilder sb = new StringBuilder();
-                        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-                            String line;
-                            while ((line = reader.readLine()) != null) sb.append(line);
-                        }
-
-                        JSONObject json = new JSONObject(sb.toString());
-                        final String tagName = json.optString("tag_name", "");
-                        final String body = json.optString("body", "Không có thông tin thay đổi.");
-                        String apkUrl = null;
-
-                        JSONArray assets = json.optJSONArray("assets");
-                        if (assets != null) {
-                            for (int i = 0; i < assets.length(); i++) {
-                                JSONObject asset = assets.getJSONObject(i);
-                                String name = asset.optString("name", "");
-                                if (name.contains("Release") && name.endsWith(".apk")) {
-                                    apkUrl = asset.optString("browser_download_url", null);
-                                    break;
-                                }
-                            }
-                            // Fallback to any apk
-                            if (apkUrl == null) {
-                                for (int i = 0; i < assets.length(); i++) {
-                                    JSONObject asset = assets.getJSONObject(i);
-                                    String name = asset.optString("name", "");
-                                    if (name.endsWith(".apk")) {
-                                        apkUrl = asset.optString("browser_download_url", null);
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-
-                        String fallbackUrl = apkUrl;
-                        if (fallbackUrl == null || fallbackUrl.isEmpty()) {
-                            fallbackUrl = json.optString("html_url", "https://github.com/congdu28/Tool-Xiaomi/releases/latest");
-                        }
-                        final String finalApkUrl = fallbackUrl;
-                        final String currentVersion = getCurrentVersion(context);
-                        final boolean isNewer = isVersionNewer(tagName, currentVersion);
-
-                        // Record check timestamp
-                        try {
-                            if (context != null) {
-                                new PreferencesHelper(context).setLastUpdateCheckTime(System.currentTimeMillis());
-                            }
-                        } catch (Throwable ignored) {
-                        }
-
-                        mainHandler.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (listener != null) {
-                                    listener.onFinished(isNewer, true);
-                                }
-                                if (isNewer) {
-                                    // Post System Notification in Android Notification Drawer
-                                    PreferencesHelper prefs = context != null ? new PreferencesHelper(context) : null;
-                                    long now = System.currentTimeMillis();
-                                    boolean shouldNotify = isManualCheck;
-                                    if (prefs != null) {
-                                        boolean isDifferentVer = !tagName.equals(prefs.getLastNotifiedUpdateVersion());
-                                        boolean isTimeElapsed = (now - prefs.getLastNotifiedUpdateTime() > 12 * 3600 * 1000L);
-                                        if (isDifferentVer || isTimeElapsed) {
-                                            shouldNotify = true;
-                                            prefs.setLastNotifiedUpdateVersion(tagName);
-                                            prefs.setLastNotifiedUpdateTime(now);
-                                        }
-                                    }
-                                    if (shouldNotify) {
-                                        postUpdateAvailableNotification(context, tagName, body, finalApkUrl);
-                                    }
-
-                                    // If user is currently looking at the app activity, also show bottom sheet
-                                    if (context instanceof Activity && !((Activity) context).isFinishing() && !((Activity) context).isDestroyed()) {
-                                        showUpdateBottomSheet(context, tagName, body, finalApkUrl);
-                                    }
-                                } else if (isManualCheck) {
-                                    showUpToDateBottomSheet(context, currentVersion);
-                                }
-                            }
-                        });
-                    } else {
-                        mainHandler.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (listener != null) {
-                                    listener.onFinished(false, false);
-                                }
-                                if (isManualCheck) {
-                                    showErrorBottomSheet(context, "Mã phản hồi từ máy chủ: " + responseCode);
-                                }
-                            }
-                        });
-                    }
-                } catch (final Exception e) {
-                    mainHandler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (listener != null) {
-                                listener.onFinished(false, false);
-                            }
-                            if (isManualCheck) {
-                                showErrorBottomSheet(context, "Không thể kết nối đến máy chủ: " + e.getMessage());
-                            }
-                        }
-                    });
-                } finally {
-                    if (conn != null) conn.disconnect();
+                    fetchRelease(prefs);
+                } catch (IOException | org.json.JSONException | RuntimeException e) {
+                    Log.w("MiToolUpdate", "Release check failed", e);
+                    failed = true;
                 }
-            }
+                CheckResult result = cachedResult(app, prefs, failed);
+                MAIN.post(() -> {
+                    checking = false;
+                    List<CheckListener> listeners = new ArrayList<>(waiting);
+                    waiting.clear();
+                    publishNotification(app, result.available());
+                    for (CheckListener callback : listeners) callback.onResult(result);
+                });
+            });
         });
     }
 
-    private static boolean isVersionNewer(String remoteTag, String currentVer) {
-        if (remoteTag == null || remoteTag.isEmpty()) return false;
-        String cleanRemote = remoteTag.replace("v", "").replace("V", "").trim();
-        String cleanCurrent = currentVer.replace("v", "").replace("V", "").trim();
-
-        String[] remoteParts = cleanRemote.split("\\.");
-        String[] currentParts = cleanCurrent.split("\\.");
-
-        int length = Math.max(remoteParts.length, currentParts.length);
-        for (int i = 0; i < length; i++) {
-            int r = i < remoteParts.length ? parseSafeInt(remoteParts[i]) : 0;
-            int c = i < currentParts.length ? parseSafeInt(currentParts[i]) : 0;
-            if (r > c) return true;
-            if (r < c) return false;
-        }
-        return false;
-    }
-
-    private static int parseSafeInt(String s) {
+    private static void fetchRelease(SharedPreferences prefs) throws IOException, org.json.JSONException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(RELEASE_API).openConnection();
         try {
-            return Integer.parseInt(s.trim());
-        } catch (Exception e) {
-            return 0;
-        }
-    }
+            connection.setRequestProperty("Accept", "application/vnd.github+json");
+            connection.setRequestProperty("User-Agent", "MiTool-Android");
+            connection.setRequestProperty("Cache-Control", "no-cache");
+            connection.setConnectTimeout(4_000);
+            connection.setReadTimeout(5_000);
+            UpdateRelease cached = cachedRelease(prefs);
+            String etag = prefs.getString(ETAG, "");
+            if (cached != null && !etag.isEmpty()) connection.setRequestProperty("If-None-Match", etag);
 
-    private static String formatChangelog(String raw) {
-        if (raw == null || raw.trim().isEmpty()) {
-            return "Bản cập nhật tối ưu hiệu năng và sửa lỗi giao diện.";
-        }
-        String cleaned = raw;
-        String[] cutPatterns = {
-                "### 📦 Tải về",
-                "### Tải về",
-                "## 📦 Tải về",
-                "📦 Tải về:",
-                "Tải về:",
-                "- **Mi-Tool-"
-        };
-        for (String pattern : cutPatterns) {
-            int idx = cleaned.indexOf(pattern);
-            if (idx != -1) {
-                cleaned = cleaned.substring(0, idx).trim();
-            }
-        }
-        cleaned = cleaned.replaceAll("^##?\\s+.*\\n+", "").trim();
-        return cleaned;
-    }
-
-    /**
-     * Post a prominent Android system notification when a new update is available.
-     */
-    public static void postUpdateAvailableNotification(Context context, String newVersion, String changelog, String downloadUrl) {
-        if (context == null) return;
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                        != PackageManager.PERMISSION_GRANTED) {
-                    if (context instanceof Activity) {
-                        ActivityCompat.requestPermissions((Activity) context,
-                                new String[]{Manifest.permission.POST_NOTIFICATIONS}, 8802);
-                    }
-                    return;
-                }
-            }
-
-            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null) return;
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                NotificationChannel channel = new NotificationChannel(
-                        CHANNEL_ID_UPDATE,
-                        "Cập Nhật Ứng Dụng",
-                        NotificationManager.IMPORTANCE_HIGH
-                );
-                channel.setDescription("Thông báo khi có phiên bản Mi Tool mới");
-                channel.enableLights(true);
-                channel.enableVibration(true);
-                channel.setShowBadge(true);
-                channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
-                nm.createNotificationChannel(channel);
-            }
-
-            Intent intent = new Intent(context, MainActivity.class);
-            intent.setAction(Intent.ACTION_VIEW);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            intent.putExtra(EXTRA_OPEN_UPDATE_DIALOG, true);
-            intent.putExtra(EXTRA_UPDATE_TAG, newVersion);
-            intent.putExtra(EXTRA_UPDATE_BODY, changelog);
-            intent.putExtra(EXTRA_UPDATE_URL, downloadUrl);
-
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                flags |= PendingIntent.FLAG_IMMUTABLE;
-            }
-            PendingIntent pi = PendingIntent.getActivity(context, NOTIFICATION_ID_UPDATE, intent, flags);
-
-            String formattedVer = (newVersion != null && newVersion.startsWith("v")) ? newVersion : ("v" + newVersion);
-            String title = "🎉 Có bản cập nhật mới: " + formattedVer;
-            String summaryText = formatChangelog(changelog);
-            if (summaryText.length() > 220) {
-                summaryText = summaryText.substring(0, 217) + "...";
-            }
-
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID_UPDATE)
-                    .setSmallIcon(R.drawable.ic_app_icon)
-                    .setContentTitle(title)
-                    .setContentText("Bản mới đã sẵn sàng. Chạm để xem và cài đặt ngay!")
-                    .setStyle(new NotificationCompat.BigTextStyle()
-                            .setBigContentTitle(title)
-                            .bigText(summaryText + "\n\n👉 Chạm vào đây để xem chi tiết & cập nhật."))
-                    .setContentIntent(pi)
-                    .setAutoCancel(true)
-                    .setPriority(NotificationCompat.PRIORITY_MAX)
-                    .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
-                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                    .setDefaults(NotificationCompat.DEFAULT_ALL);
-
-            nm.notify(NOTIFICATION_ID_UPDATE, builder.build());
-        } catch (Throwable ignored) {
-        }
-    }
-
-    public static void showUpdateBottomSheet(final Context context, final String newVersion, String changelog, final String downloadUrl) {
-        if (!(context instanceof Activity) || ((Activity) context).isFinishing() || ((Activity) context).isDestroyed()) {
-            return;
-        }
-        final Activity activity = (Activity) context;
-
-        final BottomSheetDialog bs = new BottomSheetDialog(activity);
-        View view = LayoutInflater.from(activity).inflate(R.layout.bottom_sheet_update, null);
-        bs.setContentView(view);
-        configureBottomSheet(bs);
-
-        TextView tvTitle = view.findViewById(R.id.bs_update_title);
-        TextView tvSubtitle = view.findViewById(R.id.bs_update_subtitle);
-        TextView tvCurrentVer = view.findViewById(R.id.bs_update_current_ver);
-        TextView tvNewVer = view.findViewById(R.id.bs_update_new_ver);
-        TextView tvChangelog = view.findViewById(R.id.bs_update_changelog);
-        TextView tvEmoji = view.findViewById(R.id.bs_update_icon_emoji);
-        MaterialButton btnAction = view.findViewById(R.id.bs_update_btn_action);
-        MaterialButton btnDismiss = view.findViewById(R.id.bs_update_btn_dismiss);
-
-        if (tvTitle != null) tvTitle.setText(R.string.copy_message_updatehelper_80917db);
-        if (tvSubtitle != null) tvSubtitle.setText("Phiên bản " + newVersion + " đã sẵn sàng tải về");
-        if (tvCurrentVer != null) tvCurrentVer.setText("v" + getCurrentVersion(activity));
-        if (tvNewVer != null) tvNewVer.setText(newVersion.startsWith("v") ? newVersion : "v" + newVersion);
-        if (tvChangelog != null) tvChangelog.setText(formatChangelog(changelog));
-        if (tvEmoji != null) tvEmoji.setText(R.string.copy_bottom_sheet_game_fps_text_b858cb2);
-
-        if (btnAction != null) {
-            btnAction.setText(R.string.copy_bottom_sheet_update_bs_update_btn_dc79ed1);
-            btnAction.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    bs.dismiss();
-                    checkInstallPermissionAndDownload(activity, downloadUrl, "Mi-Tool-" + newVersion + ".apk");
-                }
-            });
-        }
-
-        if (btnDismiss != null) {
-            btnDismiss.setText(R.string.copy_message_updatehelper_fe71eac);
-            btnDismiss.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    bs.dismiss();
-                }
-            });
-        }
-
-        bs.show();
-    }
-
-    public static void showUpToDateBottomSheet(final Context context, final String currentVersion) {
-        if (!(context instanceof Activity) || ((Activity) context).isFinishing() || ((Activity) context).isDestroyed()) {
-            return;
-        }
-        final Activity activity = (Activity) context;
-        final BottomSheetDialog bs = new BottomSheetDialog(activity);
-        View view = LayoutInflater.from(activity).inflate(R.layout.bottom_sheet_update, null);
-        bs.setContentView(view);
-        configureBottomSheet(bs);
-
-        TextView tvTitle = view.findViewById(R.id.bs_update_title);
-        TextView tvSubtitle = view.findViewById(R.id.bs_update_subtitle);
-        TextView tvCurrentVer = view.findViewById(R.id.bs_update_current_ver);
-        TextView tvArrow = view.findViewById(R.id.bs_update_arrow);
-        View newVerContainer = view.findViewById(R.id.bs_update_new_ver_container);
-        TextView tvChangelogHeader = view.findViewById(R.id.bs_update_changelog_header);
-        TextView tvChangelog = view.findViewById(R.id.bs_update_changelog);
-        TextView tvEmoji = view.findViewById(R.id.bs_update_icon_emoji);
-        TextView tvBadge = view.findViewById(R.id.bs_update_tag_badge);
-        MaterialButton btnAction = view.findViewById(R.id.bs_update_btn_action);
-        MaterialButton btnDismiss = view.findViewById(R.id.bs_update_btn_dismiss);
-
-        if (tvTitle != null) tvTitle.setText(R.string.copy_message_updatehelper_4dc1313);
-        if (tvSubtitle != null) tvSubtitle.setText(R.string.copy_message_updatehelper_38b1c18);
-        if (tvCurrentVer != null) tvCurrentVer.setText("v" + currentVersion);
-        if (tvArrow != null) tvArrow.setVisibility(View.GONE);
-        if (newVerContainer != null) newVerContainer.setVisibility(View.GONE);
-        if (tvBadge != null) {
-            tvBadge.setText(R.string.copy_activity_main_tv_settings_update_b_7493fae);
-            tvBadge.setTextColor(ContextCompat.getColor(activity, R.color.neon_cyan));
-        }
-        if (tvEmoji != null) tvEmoji.setText(R.string.copy_bottom_sheet_game_fps_text_b858cb2);
-
-        if (tvChangelogHeader != null) tvChangelogHeader.setText(R.string.copy_message_updatehelper_11fd90d);
-        if (tvChangelog != null) {
-            tvChangelog.setText("• Ứng dụng Mi Tool đang chạy phiên bản mới nhất (v" + currentVersion + ").\n"
-                    + "• Toàn bộ các công cụ tinh chỉnh HyperOS, tối ưu Pin, SOT và Kiểm tra củ cáp đều đang hoạt động tốt nhất.\n"
-                    + "• Khi có phiên bản mới trên GitHub, ứng dụng sẽ tự động thông báo cho bạn.");
-        }
-
-        if (btnAction != null) {
-            btnAction.setText(R.string.copy_message_updatehelper_1322f58);
-            btnAction.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(activity, R.color.card_highlight)));
-            btnAction.setTextColor(ContextCompat.getColor(activity, R.color.neon_green));
-            btnAction.setStrokeColor(ColorStateList.valueOf(
-                    ContextCompat.getColor(activity, R.color.neon_green)));
-            btnAction.setStrokeWidth(2);
-            btnAction.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    bs.dismiss();
-                }
-            });
-        }
-
-        if (btnDismiss != null) {
-            btnDismiss.setVisibility(View.VISIBLE);
-            btnDismiss.setText(R.string.copy_message_updatehelper_b436a19);
-            btnDismiss.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    postUpdateAvailableNotification(
-                            activity,
-                            "v" + currentVersion + " (Thử Nghiệm)",
-                            "• Đã kiểm tra cơ chế bắn thông báo cập nhật thành công.\n• Khi có bản cập nhật mới trên GitHub, thông báo này sẽ tự động xuất hiện.",
-                            GITHUB_RELEASE_API
-                    );
-                    Toast.makeText(activity, R.string.message_d5f5d3fb1d, Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        bs.show();
-    }
-
-    public static void showErrorBottomSheet(final Context context, final String errorMessage) {
-        if (!(context instanceof Activity) || ((Activity) context).isFinishing() || ((Activity) context).isDestroyed()) {
-            return;
-        }
-        final Activity activity = (Activity) context;
-        final BottomSheetDialog bs = new BottomSheetDialog(activity);
-        View view = LayoutInflater.from(activity).inflate(R.layout.bottom_sheet_update, null);
-        bs.setContentView(view);
-        configureBottomSheet(bs);
-
-        TextView tvTitle = view.findViewById(R.id.bs_update_title);
-        TextView tvSubtitle = view.findViewById(R.id.bs_update_subtitle);
-        View versionCard = view.findViewById(R.id.bs_update_version_card);
-        TextView tvChangelogHeader = view.findViewById(R.id.bs_update_changelog_header);
-        TextView tvChangelog = view.findViewById(R.id.bs_update_changelog);
-        TextView tvEmoji = view.findViewById(R.id.bs_update_icon_emoji);
-        TextView tvBadge = view.findViewById(R.id.bs_update_tag_badge);
-        MaterialButton btnAction = view.findViewById(R.id.bs_update_btn_action);
-        MaterialButton btnDismiss = view.findViewById(R.id.bs_update_btn_dismiss);
-
-        if (tvTitle != null) tvTitle.setText(R.string.copy_message_updatehelper_568dcfc);
-        if (tvSubtitle != null) tvSubtitle.setText(R.string.copy_message_updatehelper_a148d5f);
-        if (versionCard != null) versionCard.setVisibility(View.GONE);
-        if (tvBadge != null) {
-            tvBadge.setText(R.string.copy_message_updatehelper_49e777f);
-            tvBadge.setTextColor(ContextCompat.getColor(activity, R.color.neon_red));
-        }
-        if (tvEmoji != null) tvEmoji.setText(R.string.copy_bottom_sheet_game_fps_text_b858cb2);
-
-        if (tvChangelogHeader != null) tvChangelogHeader.setText(R.string.copy_message_updatehelper_3958bcb);
-        if (tvChangelog != null) {
-            tvChangelog.setText("Không thể kết nối đến máy chủ GitHub (" + errorMessage + ").\n\n"
-                    + "Vui lòng kiểm tra lại kết nối Wi-Fi hoặc 4G/5G trên thiết bị rồi thử lại.");
-        }
-
-        if (btnAction != null) {
-            btnAction.setText(R.string.copy_message_updatehelper_8e96f5d);
-            btnAction.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    bs.dismiss();
-                    checkForUpdate(activity, true);
-                }
-            });
-        }
-
-        if (btnDismiss != null) {
-            btnDismiss.setText(R.string.action_close);
-            btnDismiss.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    bs.dismiss();
-                }
-            });
-        }
-
-        bs.show();
-    }
-
-    private static void configureBottomSheet(BottomSheetDialog bs) {
-        app.cd.mitool.ui.SheetUi.configure(bs);
-    }
-
-    private static void showUpdateDialog(final Context context, final String newVersion, String changelog, final String downloadUrl) {
-        showUpdateBottomSheet(context, newVersion, changelog, downloadUrl);
-    }
-
-    private static void checkInstallPermissionAndDownload(Context context, String downloadUrl, String fileName) {
-        Uri source = Uri.parse(downloadUrl);
-        if (!"https".equalsIgnoreCase(source.getScheme()) || source.getPath() == null) return;
-        if (!source.getPath().toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
-            try {
-                context.startActivity(new Intent(Intent.ACTION_VIEW, source).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Exception ignored) { }
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (!context.getPackageManager().canRequestPackageInstalls()) {
-                Toast.makeText(context, R.string.message_e8fc409fd0, Toast.LENGTH_LONG).show();
-                Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + context.getPackageName()));
-                context.startActivity(intent);
+            int code = connection.getResponseCode();
+            if (code == HttpURLConnection.HTTP_NOT_MODIFIED && cached != null) {
+                prefs.edit().putLong(CHECKED_AT, System.currentTimeMillis()).apply();
                 return;
             }
-        }
-        startDownloadWithManager(context, downloadUrl, fileName);
-    }
+            if (code != HttpURLConnection.HTTP_OK) throw new IOException("Release API returned " + code);
 
-    private static void startDownloadWithManager(final Context activityContext, String downloadUrl, final String fileName) {
-        final Context context = activityContext.getApplicationContext();
-        try {
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(downloadUrl));
-            request.setTitle("Đang tải Mi Tool " + fileName);
-            request.setDescription("Đang tải bản cập nhật mới từ GitHub");
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName);
+            StringBuilder response = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                char[] buffer = new char[4096];
+                int count;
+                while ((count = reader.read(buffer)) != -1) {
+                    if (response.length() + count > 512_000) throw new IOException("Release metadata too large");
+                    response.append(buffer, 0, count);
+                }
+            }
 
-            final DownloadManager dm = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
-            if (dm != null) {
-                final long downloadId = dm.enqueue(request);
-                Toast.makeText(context, R.string.message_c2c7cc7fd1, Toast.LENGTH_SHORT).show();
-
-                // Register receiver to trigger installer once finished
-                BroadcastReceiver onComplete = new BroadcastReceiver() {
-                    @Override
-                    public void onReceive(Context c, Intent intent) {
-                        long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
-                        if (id == downloadId) {
-                            try {
-                                context.unregisterReceiver(this);
-                            } catch (Exception ignored) {
-                            }
-                            try (android.database.Cursor cursor = dm.query(new DownloadManager.Query().setFilterById(downloadId))) {
-                                if (cursor == null || !cursor.moveToFirst()
-                                        || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL) {
-                                    Toast.makeText(context, R.string.message_66e3f7f1d0, Toast.LENGTH_LONG).show();
-                                    return;
-                                }
-                                File file = new File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), fileName);
-                                installApk(context, file);
-                            }
-                        }
+            JSONObject json = new JSONObject(response.toString());
+            String tag = UpdateRelease.normalizeTag(json.optString("tag_name"));
+            if (tag == null || json.optBoolean("draft") || json.optBoolean("prerelease")) {
+                throw new IOException("Invalid stable release metadata");
+            }
+            UpdateRelease release = new UpdateRelease(tag, UpdateRelease.readableNotes(json.optString("body")), 0);
+            long apkBytes = 0;
+            JSONArray assets = json.optJSONArray("assets");
+            if (assets != null) {
+                for (int i = 0; i < assets.length(); i++) {
+                    JSONObject asset = assets.optJSONObject(i);
+                    if (asset != null && release.apkName().equals(asset.optString("name"))
+                            && release.apkUrl().equals(asset.optString("browser_download_url"))
+                            && "uploaded".equals(asset.optString("state"))) {
+                        apkBytes = Math.max(0, asset.optLong("size"));
+                        break;
                     }
-                };
-
-                androidx.core.content.ContextCompat.registerReceiver(context, onComplete,
-                        new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-                        androidx.core.content.ContextCompat.RECEIVER_EXPORTED);
+                }
             }
-        } catch (Exception e) {
-            // Fallback: open browser
-            try {
-                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl));
-                browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(browserIntent);
-            } catch (Exception ignored) {
-            }
+            prefs.edit().putString(TAG, tag).putString(NOTES, release.notes()).putLong(APK_BYTES, apkBytes)
+                    .putString(ETAG, connection.getHeaderField("ETag"))
+                    .putLong(CHECKED_AT, System.currentTimeMillis()).apply();
+        } finally {
+            connection.disconnect();
         }
     }
 
-    public static void installApk(Context context, File apkFile) {
-        if (apkFile == null || !apkFile.exists()) {
-            Toast.makeText(context, R.string.message_4cc88acb5e, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
+    private static void publishNotification(Context context, UpdateRelease release) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null) return;
         try {
-            Uri contentUri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", apkFile);
-            Intent install = new Intent(Intent.ACTION_VIEW);
-            install.setDataAndType(contentUri, "application/vnd.android.package-archive");
-            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(install);
-        } catch (Exception e) {
-            Toast.makeText(context, "Không thể mở trình cài đặt: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            if (release == null) {
+                manager.cancel(UPDATE_NOTIFICATION);
+                return;
+            }
+            SharedPreferences prefs = preferences(context);
+            if (release.tag().equals(prefs.getString(POSTED_TAG, "")) || !manager.areNotificationsEnabled()) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(context,
+                    Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
+                        context.getString(R.string.update_channel), NotificationManager.IMPORTANCE_DEFAULT);
+                manager.createNotificationChannel(channel);
+                NotificationChannel installed = manager.getNotificationChannel(CHANNEL_ID);
+                if (installed == null || installed.getImportance() == NotificationManager.IMPORTANCE_NONE) return;
+            }
+            Intent open = new Intent(context, MainActivity.class)
+                    .setAction(Intent.ACTION_VIEW)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(EXTRA_OPEN_UPDATE_DIALOG, true);
+            PendingIntent click = PendingIntent.getActivity(context, UPDATE_NOTIFICATION, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            manager.notify(UPDATE_NOTIFICATION, new NotificationCompat.Builder(context, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_update)
+                    .setContentTitle(context.getString(R.string.update_banner_title, release.tag()))
+                    .setContentText(context.getString(R.string.update_notification_summary))
+                    .setContentIntent(click).setAutoCancel(true).setOnlyAlertOnce(true).build());
+            prefs.edit().putString(POSTED_TAG, release.tag()).apply();
+        } catch (RuntimeException e) {
+            Log.w("MiToolUpdate", "Could not display the update notification", e);
         }
     }
 
-    public static void schedulePeriodicCheck(Context context) {
-        if (context == null) return;
-        try {
-            AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-            if (am == null) return;
+    private static long downloadId(Context context, UpdateRelease release) {
+        SharedPreferences prefs = preferences(context);
+        return release.tag().equals(prefs.getString(DOWNLOAD_TAG, "")) ? prefs.getLong(DOWNLOAD_ID, -1L) : -1L;
+    }
 
-            Intent intent = new Intent(context, app.cd.mitool.receiver.UpdateCheckReceiver.class);
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                flags |= PendingIntent.FLAG_IMMUTABLE;
+    public static Download downloadState(Context context, UpdateRelease release) {
+        long id = downloadId(context, release);
+        if (id < 0) return Download.NONE;
+        DownloadManager manager = context.getSystemService(DownloadManager.class);
+        if (manager == null) return Download.FAILED;
+        try (Cursor cursor = manager.query(new DownloadManager.Query().setFilterById(id))) {
+            if (cursor == null || !cursor.moveToFirst()) return Download.FAILED;
+            int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                return manager.getUriForDownloadedFile(id) != null ? Download.READY : Download.FAILED;
             }
-            PendingIntent pi = PendingIntent.getBroadcast(context, 8888, intent, flags);
-
-            long interval = 2 * 60 * 60 * 1000L; // Check every 2 hours
-            long triggerAt = SystemClock.elapsedRealtime() + 15 * 60 * 1000L;
-            am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, triggerAt, interval, pi);
-        } catch (Throwable ignored) {
+            return status == DownloadManager.STATUS_FAILED ? Download.FAILED : Download.ACTIVE;
+        } catch (RuntimeException e) {
+            return Download.FAILED;
         }
+    }
+
+    public static void startDownload(Context context, UpdateRelease release) {
+        Download state = downloadState(context, release);
+        if (!release.hasApk() || state == Download.ACTIVE || state == Download.READY) return;
+        DownloadManager manager = context.getSystemService(DownloadManager.class);
+        if (manager == null) throw new IllegalStateException("DownloadManager unavailable");
+        long previous = downloadId(context, release);
+        if (previous >= 0) manager.remove(previous);
+        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(release.apkUrl()))
+                .setTitle(context.getString(R.string.update_download_title, release.tag()))
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, release.apkName());
+        long id = manager.enqueue(request);
+        preferences(context).edit().putString(DOWNLOAD_TAG, release.tag()).putLong(DOWNLOAD_ID, id).apply();
+    }
+
+    public static boolean handleDownloadComplete(Context context, UpdateRelease release, Intent intent) {
+        long id = downloadId(context, release);
+        return id >= 0 && id == intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+    }
+
+    public static boolean requestInstallPermission(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.getPackageManager().canRequestPackageInstalls()) return false;
+        context.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:" + context.getPackageName())));
+        return true;
+    }
+
+    public static void installDownload(Context context, UpdateRelease release) {
+        if (downloadState(context, release) != Download.READY) throw new IllegalStateException("Download is unavailable");
+        DownloadManager manager = context.getSystemService(DownloadManager.class);
+        Uri apk = manager.getUriForDownloadedFile(downloadId(context, release));
+        if (apk == null) throw new IllegalStateException("Download is unavailable");
+        context.startActivity(new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(apk, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }
+
+    public static void schedulePeriodicCheck(Context context, boolean afterBoot) {
+        AlarmManager manager = context.getSystemService(AlarmManager.class);
+        if (manager == null) return;
+        Intent intent = new Intent(context, UpdateCheckReceiver.class);
+        int immutable = PendingIntent.FLAG_IMMUTABLE;
+        if (!afterBoot && PendingIntent.getBroadcast(context, 8888, intent,
+                PendingIntent.FLAG_NO_CREATE | immutable) != null) return;
+        PendingIntent alarm = PendingIntent.getBroadcast(context, 8888, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | immutable);
+        manager.setInexactRepeating(AlarmManager.ELAPSED_REALTIME,
+                SystemClock.elapsedRealtime() + 15 * 60_000L, 2 * 60 * 60_000L, alarm);
     }
 }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel">Bản cập nhật Mi Tool</string>
+    <string name="update_section">Cập nhật Mi Tool</string>
+    <string name="update_banner_title">Mi Tool %1$s đã sẵn sàng</string>
+    <string name="update_banner_summary">Xem thay đổi và tải bản cập nhật</string>
+    <string name="update_notification_summary">Chạm để xem thay đổi và tải bản cập nhật.</string>
+    <string name="update_title_available">Có bản cập nhật</string>
+    <string name="update_title_current">Bạn đã dùng bản mới nhất</string>
+    <string name="update_title_failed">Chưa kiểm tra được cập nhật</string>
+    <string name="update_status_available">Có bản mới %1$s</string>
+    <string name="update_status_current">Đã cập nhật</string>
+    <string name="update_status_unknown">Chưa kiểm tra</string>
+    <string name="update_status_failed">Không kết nối được</string>
+    <string name="update_status_checking">Đang kiểm tra…</string>
+    <string name="update_installed">Đang dùng</string>
+    <string name="update_version_new">Bản mới</string>
+    <string name="update_version_unknown">Không rõ</string>
+    <string name="update_checked_at">Lần kiểm tra thành công gần nhất: %1$s</string>
+    <string name="update_check_now">Kiểm tra cập nhật</string>
+    <string name="update_view_release">Xem bản mới</string>
+    <string name="update_changes">Có gì mới</string>
+    <string name="update_no_notes">Phiên bản này chưa có ghi chú phát hành.</string>
+    <string name="update_failed_detail">Kiểm tra kết nối mạng rồi thử lại.</string>
+    <string name="update_download_detail">Tệp APK chưa sẵn sàng. Bạn có thể xem thông tin phát hành trên GitHub.</string>
+    <string name="update_download_title">Mi Tool %1$s</string>
+    <string name="update_download">Tải APK · %1$s</string>
+    <string name="update_download_in_progress">Đang tải APK…</string>
+    <string name="update_download_ready">Đã tải xong. Bạn có thể cài đặt ngay.</string>
+    <string name="update_download_failed">Không tải được tệp APK. Hãy thử lại.</string>
+    <string name="update_download_retry">Tải lại APK</string>
+    <string name="update_install">Cài đặt</string>
+    <string name="update_install_permission">Sau khi cấp quyền cài ứng dụng, quay lại đây và chạm Cài đặt.</string>
+    <string name="update_install_failed">Không mở được trình cài đặt.</string>
+    <string name="update_open_release">Mở GitHub Releases</string>
+    <string name="update_open_release_failed">Không mở được trang phát hành.</string>
+    <string name="update_try_again">Thử lại</string>
+    <string name="update_later">Để sau</string>
+</resources>

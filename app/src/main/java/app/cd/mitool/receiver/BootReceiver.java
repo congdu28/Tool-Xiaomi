@@ -9,6 +9,7 @@ import android.provider.Settings;
 import app.cd.mitool.service.FloatingClockService;
 import app.cd.mitool.service.NotificationClockService;
 import app.cd.mitool.util.PreferencesHelper;
+import app.cd.mitool.util.UpdateHelper;
 import app.cd.mitool.widget.SotAppWidgetProvider;
 import app.cd.mitool.widget.SotWidgetScheduler;
 
@@ -44,12 +45,9 @@ public class BootReceiver extends BroadcastReceiver {
             } catch (Exception ignored) {
             }
 
-            // Periodic background check for app update (every 2h via AlarmManager)
-            try {
-                app.cd.mitool.util.UpdateHelper.schedulePeriodicCheck(context);
-                app.cd.mitool.util.UpdateHelper.checkForUpdate(context.getApplicationContext(), false);
-            } catch (Exception ignored) {
-            }
+            UpdateHelper.schedulePeriodicCheck(context, true);
+            PendingResult pending = goAsync();
+            UpdateHelper.check(context, UpdateHelper.Check.BACKGROUND, result -> pending.finish());
         }
     }
 }

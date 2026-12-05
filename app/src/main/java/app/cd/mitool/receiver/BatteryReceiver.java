@@ -10,6 +10,7 @@ import app.cd.mitool.service.NotificationClockService;
 import app.cd.mitool.util.BatteryHelper;
 import app.cd.mitool.util.PreferencesHelper;
 import app.cd.mitool.util.SotHelper;
+import app.cd.mitool.util.UpdateHelper;
 import app.cd.mitool.view.ChargingHudView;
 
 public class BatteryReceiver extends BroadcastReceiver {
@@ -57,9 +58,10 @@ public class BatteryReceiver extends BroadcastReceiver {
             }
 
             // 4. Periodic background update check when plugged in (every 6h)
-            long lastCheck = prefs.getLastUpdateCheckTime();
+            long lastCheck = UpdateHelper.lastCheckedAt(context);
             if (System.currentTimeMillis() - lastCheck > 6 * 3600 * 1000L) {
-                app.cd.mitool.util.UpdateHelper.checkForUpdate(context.getApplicationContext(), false);
+                PendingResult pending = goAsync();
+                UpdateHelper.check(context, UpdateHelper.Check.BACKGROUND, result -> pending.finish());
             }
 
         } else if (Intent.ACTION_POWER_DISCONNECTED.equals(action)) {

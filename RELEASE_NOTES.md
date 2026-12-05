@@ -1,7 +1,7 @@
-# Mi Tool v1.0.71 — Giải phóng RAM và dừng ứng dụng
+# Mi Tool v1.0.72 — Thông báo và giao diện cập nhật
 
-- Mở danh sách ứng dụng đang chạy ngay từ thẻ Giải phóng RAM ở Tổng quan hoặc widget Dọn RAM.
-- Hiển thị RAM khả dụng, cho phép chọn ứng dụng cần dừng hoặc chọn tất cả mục đủ điều kiện. Có thể giữ riêng ứng dụng cần chạy nền.
-- Tự tải danh sách khi cấp xong quyền Shizuku. Hiển thị kết quả đã xác nhận và số đo RAM trước/sau khi buộc dừng.
+- Hiện thông báo bản mới ngay khi mở Mi Tool, kể cả khi thông báo Android đang tắt. Dùng lại kết quả kiểm tra nền và gộp các lượt kiểm tra trùng nhau.
+- Làm lại mục cập nhật trong Cài đặt và bảng chi tiết, có phiên bản đang dùng, phiên bản mới và ghi chú phát hành.
+- Hiển thị dung lượng APK, trạng thái tải và nút cài đặt khi tệp đã sẵn sàng.
 
-Tệp phát hành **Mi-Tool-v1.0.71-Release.apk**.
+Tệp phát hành **Mi-Tool-v1.0.72-Release.apk**.

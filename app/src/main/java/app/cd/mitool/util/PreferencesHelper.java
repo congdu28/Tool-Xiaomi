@@ -466,26 +466,6 @@ public class PreferencesHelper {
         prefs.edit().putBoolean(KEY_WIDGET_SHOW_ESTIMATE, show).apply();
     }
 
-    // App Updater state
-    public static final String KEY_LAST_UPDATE_CHECK_TIME = "last_update_check_time";
-    private static final String KEY_LAST_AUTOMATIC_UPDATE_ATTEMPT = "last_automatic_update_attempt";
-
-    public long getLastUpdateCheckTime() {
-        return prefs.getLong(KEY_LAST_UPDATE_CHECK_TIME, 0);
-    }
-
-    public void setLastUpdateCheckTime(long time) {
-        prefs.edit().putLong(KEY_LAST_UPDATE_CHECK_TIME, time).apply();
-    }
-
-    long getLastAutomaticUpdateAttempt() {
-        return prefs.getLong(KEY_LAST_AUTOMATIC_UPDATE_ATTEMPT, 0);
-    }
-
-    void setLastAutomaticUpdateAttempt(long time) {
-        prefs.edit().putLong(KEY_LAST_AUTOMATIC_UPDATE_ATTEMPT, time).apply();
-    }
-
     // Mini Game HUD (Floating FPS & Performance Monitor)
     public static final String KEY_GAME_HUD_ENABLED = "game_hud_enabled";
     public static final String KEY_GAME_HUD_EXPANDED = "game_hud_expanded";
@@ -591,25 +571,6 @@ public class PreferencesHelper {
 
     public void setGameHudTextOpacity(int opacity) {
         prefs.edit().putInt(KEY_GAME_HUD_TEXT_OPACITY, opacity).apply();
-    }
-
-    public static final String KEY_LAST_NOTIFIED_UPDATE_VERSION = "last_notified_update_version";
-    public static final String KEY_LAST_NOTIFIED_UPDATE_TIME = "last_notified_update_time";
-
-    public String getLastNotifiedUpdateVersion() {
-        return prefs.getString(KEY_LAST_NOTIFIED_UPDATE_VERSION, "");
-    }
-
-    public void setLastNotifiedUpdateVersion(String ver) {
-        prefs.edit().putString(KEY_LAST_NOTIFIED_UPDATE_VERSION, ver).apply();
-    }
-
-    public long getLastNotifiedUpdateTime() {
-        return prefs.getLong(KEY_LAST_NOTIFIED_UPDATE_TIME, 0);
-    }
-
-    public void setLastNotifiedUpdateTime(long time) {
-        prefs.edit().putLong(KEY_LAST_NOTIFIED_UPDATE_TIME, time).apply();
     }
 
     public boolean isGameHudShowFps() {

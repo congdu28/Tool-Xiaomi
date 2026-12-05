@@ -5,14 +5,6 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class MonitoringServicePolicyTest {
-    @Test public void automaticChecksDoNotRetryRightAfterAFailedAttempt() {
-        long lastAttempt = 6_000_000;
-        assertFalse(MonitoringPolicy.automaticUpdateDue(lastAttempt, lastAttempt));
-        assertFalse(MonitoringPolicy.automaticUpdateDue(lastAttempt + 29 * 60_000, lastAttempt));
-        assertTrue(MonitoringPolicy.automaticUpdateDue(lastAttempt + 30 * 60_000, lastAttempt));
-        assertTrue(MonitoringPolicy.automaticUpdateDue(lastAttempt - 1, lastAttempt));
-    }
-
     @Test public void hudPollsOnlyForVisibleMetricsOnAnInteractiveDisplay() {
         assertEquals(0, MonitoringPolicy.gameHudInterval(false, true, true));
         assertEquals(0, MonitoringPolicy.gameHudInterval(true, false, false));

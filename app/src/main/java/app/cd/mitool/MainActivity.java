@@ -73,6 +73,7 @@ import app.cd.mitool.ui.GameToolsSheet;
 import app.cd.mitool.ui.NotificationToolsSheet;
 import app.cd.mitool.ui.MainNavigation;
 import app.cd.mitool.ui.RamCleanerUi;
+import app.cd.mitool.ui.UpdateUi;
 import rikka.shizuku.Shizuku;
 
 public class MainActivity extends AppCompatActivity {
@@ -92,10 +93,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean resumed;
 
     // Tab 4: Settings Views
-    private TextView tvSettingsCurrentVersion;
-    private TextView tvSettingsUpdateBadge;
-    private TextView tvSettingsLastCheck;
-    private MaterialButton btnCheckUpdateNow;
+    private UpdateUi updateUi;
     private View btnPermAutostart;
     private View btnPermBatterySaver;
     private TextView tvShizukuStatus;
@@ -148,6 +146,7 @@ public class MainActivity extends AppCompatActivity {
         applyAppTheme(prefs.getAppThemeMode());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        updateUi = new UpdateUi(this);
 
         // Cancel old legacy notification IDs from previous versions
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -184,8 +183,7 @@ public class MainActivity extends AppCompatActivity {
 
         NotificationClockService.sync(this);
 
-        // Auto check for updates from GitHub in background & schedule periodic alarm
-        UpdateHelper.schedulePeriodicCheck(this);
+        UpdateHelper.schedulePeriodicCheck(this, false);
         if (savedInstanceState == null) handleIncomingIntent(getIntent());
     }
 
@@ -209,21 +207,13 @@ public class MainActivity extends AppCompatActivity {
             battery.openUsage();
         }
         if (intent.getBooleanExtra(UpdateHelper.EXTRA_OPEN_UPDATE_DIALOG, false)) {
-            String tag = intent.getStringExtra(UpdateHelper.EXTRA_UPDATE_TAG);
-            String body = intent.getStringExtra(UpdateHelper.EXTRA_UPDATE_BODY);
-            String url = intent.getStringExtra(UpdateHelper.EXTRA_UPDATE_URL);
-            if (tag != null && url != null) {
-                UpdateHelper.showUpdateBottomSheet(this, tag, body, url);
-            }
+            updateUi.openFromNotification();
         }
     }
 
     private void initSettingsViews() {
         // Settings Views
-        tvSettingsCurrentVersion = findViewById(R.id.tv_settings_current_version);
-        tvSettingsUpdateBadge = findViewById(R.id.tv_settings_update_badge);
-        tvSettingsLastCheck = findViewById(R.id.tv_settings_last_check);
-        btnCheckUpdateNow = findViewById(R.id.btn_check_update_now);
+        updateUi.bindSettings();
         btnPermAutostart = findViewById(R.id.btn_perm_autostart);
         btnPermBatterySaver = findViewById(R.id.btn_perm_battery_saver);
 
@@ -231,8 +221,6 @@ public class MainActivity extends AppCompatActivity {
         tvShizukuStatus = findViewById(R.id.tv_shizuku_status);
         btnShizukuGrantAuto = findViewById(R.id.btn_shizuku_grant_auto);
         btnShizukuOpen = findViewById(R.id.btn_shizuku_open);
-
-        updateSettingsVersionDisplay();
     }
 
     private void onDestinationSelected(int destination) {
@@ -256,7 +244,6 @@ public class MainActivity extends AppCompatActivity {
                 setupShizukuControls();
             }
             updateShizukuDisplay();
-            updateSettingsVersionDisplay();
         }
     }
 
@@ -1399,38 +1386,6 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupSettingsControls() {
         setupThemeSelection();
-        updateSettingsVersionDisplay();
-
-        if (btnCheckUpdateNow != null) {
-            btnCheckUpdateNow.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    btnCheckUpdateNow.setEnabled(false);
-                    btnCheckUpdateNow.setText(R.string.copy_message_mainactivity_567d2ed);
-                    UpdateHelper.checkForUpdate(MainActivity.this, true, new UpdateHelper.UpdateCheckListener() {
-                        @Override
-                        public void onStart() {
-                        }
-
-                        @Override
-                        public void onFinished(final boolean hasUpdate, final boolean success) {
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    btnCheckUpdateNow.setEnabled(true);
-                                    btnCheckUpdateNow.setText(R.string.copy_activity_main_btn_check_update_now_36ad101);
-                                    if (success) {
-                                        prefs.setLastUpdateCheckTime(System.currentTimeMillis());
-                                        updateSettingsVersionDisplay();
-                                    }
-                                }
-                            });
-                        }
-                    });
-                }
-            });
-        }
-
         if (btnPermAutostart != null) {
             btnPermAutostart.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -1466,25 +1421,6 @@ public class MainActivity extends AppCompatActivity {
             applyAppTheme(mode);
         });
         findViewById(R.id.btn_settings_customize_widget).setOnClickListener(v -> showWidgetCustomizeDialog());
-    }
-
-    private void updateSettingsVersionDisplay() {
-        if (tvSettingsCurrentVersion != null) {
-            tvSettingsCurrentVersion.setText("v" + UpdateHelper.getCurrentVersion(this));
-        }
-        if (tvSettingsUpdateBadge != null) {
-            tvSettingsUpdateBadge.setText(R.string.copy_activity_main_tv_settings_update_b_7493fae);
-            tvSettingsUpdateBadge.setTextColor(ContextCompat.getColor(this, R.color.neon_green));
-        }
-        if (tvSettingsLastCheck != null) {
-            long last = prefs.getLastUpdateCheckTime();
-            if (last > 0) {
-                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm - dd/MM", java.util.Locale.getDefault());
-                tvSettingsLastCheck.setText(sdf.format(new java.util.Date(last)));
-            } else {
-                tvSettingsLastCheck.setText(R.string.copy_activity_main_tv_settings_last_che_332d45e);
-            }
-        }
     }
 
     private void applyAppTheme(int themeMode) {
@@ -1646,13 +1582,14 @@ public class MainActivity extends AppCompatActivity {
         refreshOpenSheets();
         registerBatteryMonitorReceiver();
 
-        UpdateHelper.checkForUpdate(this, false);
+        updateUi.onResume();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         resumed = false;
+        updateUi.onPause();
         unregisterBatteryMonitorReceiver();
         if (battery != null) battery.show(false);
         BatteryHelper.stopPreviewTone();
@@ -1660,6 +1597,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        updateUi.destroy();
         ramCleaner.dismiss();
         super.onDestroy();
         if (battery != null) battery.destroy();

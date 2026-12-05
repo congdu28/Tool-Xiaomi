@@ -13,7 +13,7 @@ import app.cd.mitool.util.UpdateHelper;
 public class UpdateCheckReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (context == null) return;
-        UpdateHelper.checkForUpdate(context.getApplicationContext(), false);
+        PendingResult pending = goAsync();
+        UpdateHelper.check(context, UpdateHelper.Check.BACKGROUND, result -> pending.finish());
     }
 }
