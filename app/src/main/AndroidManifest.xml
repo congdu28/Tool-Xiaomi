@@ -215,7 +215,7 @@
         <receiver
             android:name=".widget.RamBoostAppWidgetProvider"
             android:exported="true"
-            android:label="Xiaomi Dọn RAM 1-Chạm">
+            android:label="@string/ram_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="app.cd.mitool.widget.ACTION_BOOST_RAM" />

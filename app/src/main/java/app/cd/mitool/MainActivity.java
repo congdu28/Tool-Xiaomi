@@ -72,6 +72,7 @@ import app.cd.mitool.ui.FeatureCatalog;
 import app.cd.mitool.ui.GameToolsSheet;
 import app.cd.mitool.ui.NotificationToolsSheet;
 import app.cd.mitool.ui.MainNavigation;
+import app.cd.mitool.ui.RamCleanerUi;
 import rikka.shizuku.Shizuku;
 
 public class MainActivity extends AppCompatActivity {
@@ -107,6 +108,7 @@ public class MainActivity extends AppCompatActivity {
     private Runnable refreshHzSheetState;
     private Runnable refreshBatteryAlertPermissionState;
     private NotificationToolsSheet notificationTools;
+    private RamCleanerUi ramCleaner;
     private boolean dnsApplying;
     private boolean grantingSecureSettings;
 
@@ -137,6 +139,7 @@ public class MainActivity extends AppCompatActivity {
         if (refreshHzSheetState != null) refreshHzSheetState.run();
         notificationTools.refresh();
         gameTools.refresh();
+        ramCleaner.refreshAccess();
     }
 
     @Override
@@ -158,7 +161,8 @@ public class MainActivity extends AppCompatActivity {
                 && savedInstanceState.getBoolean("device_details_expanded"));
         navigation = new MainNavigation(this, () -> catalog.hideKeyboard(), () -> catalog.focusSearch(),
                 this::onDestinationSelected);
-        gameTools = new GameToolsSheet(this, prefs, () -> {
+        ramCleaner = new RamCleanerUi(this);
+        gameTools = new GameToolsSheet(this, prefs, this::showRamCleaner, () -> {
             updateToolsCardSummaries();
             updateDeviceSpecsDisplay();
         });
@@ -198,8 +202,8 @@ public class MainActivity extends AppCompatActivity {
             navigation.select(R.id.nav_tools);
             openFeature(FeatureCatalog.Feature.ALERTS);
         } else if (intent.getBooleanExtra("extra_open_memory", false)) {
-            navigation.select(R.id.nav_tools);
-            openFeature(FeatureCatalog.Feature.MEMORY);
+            navigation.select(R.id.nav_home);
+            showRamCleaner(null);
         } else if (intent.getIntExtra("extra_tab_index", -1) == 1) {
             navigation.select(R.id.nav_battery);
             battery.openUsage();
@@ -261,7 +265,7 @@ public class MainActivity extends AppCompatActivity {
         bindQuickAction(R.id.btn_quick_hz, FeatureCatalog.Feature.REFRESH_RATE);
         bindQuickAction(R.id.btn_quick_dns, FeatureCatalog.Feature.DNS);
         bindQuickAction(R.id.btn_quick_notifications, FeatureCatalog.Feature.NOTIFICATIONS);
-        bindQuickAction(R.id.card_overview_memory, FeatureCatalog.Feature.MEMORY);
+        findViewById(R.id.card_overview_memory).setOnClickListener(v -> showRamCleaner(null));
         findViewById(R.id.btn_quick_security_center)
                 .setOnClickListener(v -> XiaomiHelper.openSecurityCenter(this));
         findViewById(R.id.btn_all_tools).setOnClickListener(v -> navigation.select(R.id.nav_tools));
@@ -644,7 +648,16 @@ public class MainActivity extends AppCompatActivity {
         bs.show();
     }
 
-    // --- BottomSheet 5: RAM Booster ---
+    private void showRamCleaner(Runnable updateRamUi) {
+        ramCleaner.show(() -> {
+            if (updateRamUi != null) updateRamUi.run();
+            updateDeviceSpecsDisplay();
+            updateToolsCardSummaries();
+            app.cd.mitool.widget.RamBoostAppWidgetProvider.updateAllWidgets(this);
+        });
+    }
+
+    // --- BottomSheet 5: RAM ---
     private void showRamBottomSheet() {
         BottomSheetDialog bs = new BottomSheetDialog(this);
         View view = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_ram, null);
@@ -658,10 +671,6 @@ public class MainActivity extends AppCompatActivity {
         TextView tvUsed = view.findViewById(R.id.bs_tv_ram_used);
         TextView tvFree = view.findViewById(R.id.bs_tv_ram_free);
         TextView tvTotal = view.findViewById(R.id.bs_tv_ram_total);
-
-        View layoutResult = view.findViewById(R.id.bs_layout_boost_result);
-        TextView tvResultTitle = view.findViewById(R.id.bs_tv_boost_result_title);
-        TextView tvResultDesc = view.findViewById(R.id.bs_tv_boost_result_desc);
 
         MaterialButton btnBoost = view.findViewById(R.id.bs_btn_boost_ram);
         MaterialButton btnTurbo = view.findViewById(R.id.bs_btn_open_game_turbo);
@@ -704,13 +713,7 @@ public class MainActivity extends AppCompatActivity {
 
         updateRamUi.run();
 
-        btnBoost.setOnClickListener(v -> {
-            app.cd.mitool.ui.RamCleanerUi.show(this, () -> {
-                updateRamUi.run();
-                updateToolsCardSummaries();
-                app.cd.mitool.widget.RamBoostAppWidgetProvider.updateAllWidgets(this);
-            });
-        });
+        btnBoost.setOnClickListener(v -> showRamCleaner(updateRamUi));
 
         view.findViewById(R.id.bs_btn_refresh_ram).setOnClickListener(v -> {
             updateRamUi.run(); updateToolsCardSummaries();
@@ -1657,6 +1660,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        ramCleaner.dismiss();
         super.onDestroy();
         if (battery != null) battery.destroy();
         refreshBatteryAlertPermissionState = null;

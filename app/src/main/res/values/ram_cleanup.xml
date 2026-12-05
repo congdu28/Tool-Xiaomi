@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ram_cleanup_title">Dọn RAM và ứng dụng</string>
-    <string name="ram_cleanup_intro">Xem ứng dụng có tiến trình đang chạy và chọn ứng dụng muốn dừng. Android có thể tự dùng lại RAM trống; dọn RAM không bảo đảm máy nhanh hoặc mát hơn. Đóng bảng sẽ hủy các thao tác còn lại sau ứng dụng đang xử lý.</string>
-    <string name="ram_open_cleaner">Chọn ứng dụng để dọn RAM</string>
-    <string name="ram_permission_needed">Cần kết nối và cấp quyền Shizuku để xem, dừng ứng dụng khác. Sau khi cấp quyền, chọn tải lại danh sách.</string>
+    <string name="ram_cleanup_title">Giải phóng RAM</string>
+    <string name="ram_cleanup_intro">Chọn ứng dụng đang chạy để buộc dừng. Bạn có thể đánh dấu giữ lại ứng dụng cần chạy nền.</string>
+    <string name="ram_open_cleaner">Giải phóng RAM · Chọn ứng dụng</string>
+    <string name="ram_permission_needed">Kết nối và cấp quyền Shizuku để xem các ứng dụng đang chạy. Danh sách sẽ hiện sau khi có quyền.</string>
     <string name="ram_permission_action">Kết nối Shizuku</string>
+    <string name="ram_grant_shizuku">Cấp quyền Shizuku</string>
+    <string name="ram_memory_now">RAM khả dụng: %1$,d / %2$,d MB</string>
+    <string name="ram_memory_unknown_now">Chưa đọc được RAM khả dụng</string>
+    <string name="ram_widget_title">Mi Tool · Dọn RAM</string>
+    <string name="ram_widget_summary">Tổng %1$.1f GB · Chọn ứng dụng</string>
     <string name="ram_load_failed">Chưa đọc được tiến trình qua Shizuku. Kiểm tra quyền và tải lại; danh sách trống không có nghĩa là không còn ứng dụng chạy.</string>
     <string name="ram_reload">Tải lại danh sách</string>
     <string name="ram_loading">Đang đọc ứng dụng đang chạy…</string>
@@ -13,7 +18,7 @@
     <string name="ram_keep">Giữ ứng dụng này khi dọn RAM</string>
     <string name="ram_fixed_protection">Được bảo vệ: hệ thống, thông báo, bàn phím, màn hình chính hoặc UID dùng chung.</string>
     <string name="ram_process_count">%1$s · %2$d tiến trình</string>
-    <string name="ram_list_status">%1$d ứng dụng có tiến trình đang chạy · Đã chọn %2$d. Không liệt kê ứng dụng hệ thống và tiến trình không ánh xạ được sang ứng dụng.</string>
+    <string name="ram_list_status">%1$d ứng dụng đang chạy · Đã chọn %2$d</string>
     <string name="ram_empty">Không tìm thấy tiến trình ứng dụng người dùng trong lần kiểm tra này. Đây không phải danh sách ứng dụng gần đây.</string>
     <string name="ram_stop_selected">Dừng ứng dụng đã chọn (%1$d)</string>
     <string name="ram_confirm_title">Dừng %1$d ứng dụng?</string>

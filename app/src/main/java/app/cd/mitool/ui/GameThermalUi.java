@@ -27,7 +27,7 @@ public final class GameThermalUi {
 
     private GameThermalUi() {}
 
-    public static Runnable bind(Activity activity, View view, Runnable onStateChanged) {
+    public static Runnable bind(Activity activity, View view, Runnable onStateChanged, Runnable openRamCleaner) {
         PreferencesHelper prefs = new PreferencesHelper(activity);
 
         TextView tvThermalStatus = view.findViewById(R.id.bs_tv_thermal_status);
@@ -314,7 +314,7 @@ public final class GameThermalUi {
         }
 
         if (btnRamCleaner != null) {
-            btnRamCleaner.setOnClickListener(v -> RamCleanerUi.show(activity, onStateChanged));
+            btnRamCleaner.setOnClickListener(v -> openRamCleaner.run());
         }
 
         refreshInspection.run();

@@ -9,9 +9,10 @@ from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument("--adb", required=True)
 parser.add_argument("--serial", default="emulator-5554")
+parser.add_argument("--output", type=Path)
 args = parser.parse_args()
 assert args.serial.startswith("emulator-"), "Use an isolated emulator for these UI checks."
-out = Path(__file__).resolve().parents[1] / "app/build/ui-qa"
+out = args.output or Path(__file__).resolve().parents[1] / "app/build/ui-qa"
 out.mkdir(parents=True, exist_ok=True)
 
 
@@ -124,8 +125,17 @@ for pkg in (target, protected):
     adb("shell", "am", "start", "-n", pkg + "/android.app.Activity")
 adb("shell", "dumpsys", "deviceidle", "whitelist", "+" + protected)
 adb("shell", "am", "force-stop", "app.cd.mitool")
-adb("shell", "am", "start", "-n", "app.cd.mitool/.MainActivity")
-open_feature("RAM", "card_tool_ram")
+adb("shell", "am", "start", "-W", "-n", "app.cd.mitool/.MainActivity")
+tap("card_overview_memory")
+find("ram_memory_now")
+assert find("ram_stop_selected").get("enabled") == "false", "The overview shortcut must not preselect applications."
+close_sheet()
+adb("shell", "am", "start", "-W", "-f", "0x24000000", "-n", "app.cd.mitool/.MainActivity",
+    "--ez", "extra_open_memory", "true")
+find("ram_memory_now")
+assert find("ram_stop_selected").get("enabled") == "false", "The RAM widget must not preselect applications."
+close_sheet()
+open_feature("giai phong ram", "card_tool_ram")
 tap("bs_btn_boost_ram", scroll=True)
 tap("ram_reload")
 assert find("ram_stop_selected").get("enabled") == "false", "Nothing may be preselected."

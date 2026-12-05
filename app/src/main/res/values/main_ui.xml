@@ -7,8 +7,7 @@
     <string name="find_tool_action">Tìm tiện ích</string>
     <string name="clear_tool_search">Xóa nội dung tìm kiếm</string>
     <string name="overview_battery_short">Pin</string>
-    <string name="overview_memory">Bộ nhớ RAM</string>
-    <string name="overview_memory_used">Đang sử dụng</string>
+    <string name="overview_memory_used">Đã dùng RAM</string>
     <string name="overview_percent">%1$d%%</string>
     <string name="overview_device_os">%1$s · %2$s</string>
     <string name="overview_hz">%1$d Hz</string>
@@ -37,7 +36,7 @@
     <string name="reset_tool_filters">Xóa bộ lọc và từ khóa</string>
     <string name="tool_alias_game">fps hud gaming game joyose chống lag giảm nhiệt</string>
     <string name="tool_alias_hz">hz refresh rate màn hình 60 90 120 144</string>
-    <string name="tool_alias_ram">ram dọn ram quản lý chạy ngầm bộ nhớ</string>
+    <string name="tool_alias_ram">ram dọn ram giải phóng ram tắt app dừng ứng dụng đang chạy quản lý chạy ngầm bộ nhớ</string>
     <string name="tool_alias_alerts">sạc charge widget giọng nói tts khóa màn hình</string>
     <string name="tool_alias_notifications">notification fix zalo doze khắc phục chậm trễ</string>
     <string name="tool_alias_dns">dns dot adguard cloudflare google quad9 chặn quảng cáo</string>

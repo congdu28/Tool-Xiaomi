@@ -42,10 +42,6 @@
                 </LinearLayout>
                 <TextView android:id="@+id/bs_tv_ram_stats" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="monospace" android:text="@string/copy_bottom_sheet_ram_bs_tv_ram_stats_89b58a9" android:textColor="@color/text_secondary" android:textSize="12sp" android:visibility="gone" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/bs_layout_boost_result" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_card_rounded" android:orientation="vertical" android:padding="12dp" android:visibility="gone">
-                <TextView android:id="@+id/bs_tv_boost_result_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/copy_bottom_sheet_ram_bs_tv_boost_resul_90f0636" android:textColor="@color/neon_green" android:textSize="13sp" android:textStyle="bold" />
-                <TextView android:id="@+id/bs_tv_boost_result_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/copy_bottom_sheet_ram_bs_tv_boost_resul_4a4494a" android:textColor="@color/text_secondary" android:textSize="12sp" />
-            </LinearLayout>
             <com.google.android.material.button.MaterialButton android:id="@+id/bs_btn_boost_ram" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:paddingLeft="8dp" android:paddingRight="8dp" android:text="@string/ram_open_cleaner" android:textStyle="bold" style="@style/Widget.MiTool.Button" android:minHeight="48dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/bs_btn_refresh_ram" style="@style/Widget.MiTool.Button.Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ram_refresh" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">

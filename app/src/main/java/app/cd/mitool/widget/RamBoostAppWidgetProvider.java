@@ -67,10 +67,10 @@ public class RamBoostAppWidgetProvider extends AppWidgetProvider {
 
         views.setTextViewText(R.id.widget_tv_ram_free, String.format(Locale.getDefault(), "%.1f GB Trống", freeGb));
         views.setTextViewText(R.id.widget_tv_ram_percent, stats.percentUsed + "% Tải");
-        views.setTextViewText(R.id.widget_tv_ram_sub, String.format(Locale.getDefault(), "Tổng %.1f GB • Chạm để xem bộ nhớ", totalGb));
+        views.setTextViewText(R.id.widget_tv_ram_sub, context.getString(R.string.ram_widget_summary, totalGb));
 
-        // PendingIntent to perform 1-Tap Boost
         Intent boostIntent = new Intent(context, app.cd.mitool.MainActivity.class);
+        boostIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         boostIntent.putExtra("extra_open_memory", true);
         PendingIntent boostPi = PendingIntent.getActivity(
                 context,

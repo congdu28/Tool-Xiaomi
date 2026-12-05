@@ -45,12 +45,15 @@ import app.cd.mitool.R;
 public final class GameToolsSheet {
     private final AppCompatActivity activity;
     private final PreferencesHelper prefs;
+    private final Consumer<Runnable> openRamCleaner;
     private final Runnable onChange;
     private Runnable refreshState;
 
-    public GameToolsSheet(AppCompatActivity activity, PreferencesHelper prefs, Runnable onChange) {
+    public GameToolsSheet(AppCompatActivity activity, PreferencesHelper prefs,
+                          Consumer<Runnable> openRamCleaner, Runnable onChange) {
         this.activity = activity;
         this.prefs = prefs;
+        this.openRamCleaner = openRamCleaner;
         this.onChange = onChange;
     }
 
@@ -155,10 +158,12 @@ public final class GameToolsSheet {
             if (refreshThermalUi[0] != null) refreshThermalUi[0].run();
         };
 
-        refreshThermalUi[0] = GameThermalUi.bind(activity, view, () -> {
+        Runnable updateGame = () -> {
             updateFpsSheetDisplay.run();
             onChange.run();
-        });
+        };
+        refreshThermalUi[0] = GameThermalUi.bind(activity, view, updateGame,
+                () -> openRamCleaner.accept(updateFpsSheetDisplay));
 
         refreshState = refreshAllSheetState;
         bs.setOnDismissListener(dialog -> refreshState = null);

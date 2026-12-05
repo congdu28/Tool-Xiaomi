@@ -341,11 +341,11 @@
   <string name="copy_layout_floating_game_hud_tv_hud_ex_ab93224" formatted="false">Xả:</string>
   <string name="copy_layout_floating_game_hud_tv_hud_ex_9c97bfa" formatted="false">3.2W</string>
   <string name="copy_layout_floating_game_hud_tv_hud_ex_4baf54c" formatted="false">Chạm để thu gọn</string>
-  <string name="copy_widget_ram_boost_text_df7f6a6" formatted="false">Xem bộ nhớ</string>
+  <string name="copy_widget_ram_boost_text_df7f6a6" formatted="false">Dọn RAM</string>
   <string name="copy_widget_ram_boost_widget_tv_ram_per_138b69d" formatted="false">52% Tải</string>
   <string name="copy_widget_ram_boost_widget_tv_ram_fre_e3a5b1e" formatted="false">-- GB trống</string>
-  <string name="copy_widget_ram_boost_widget_tv_ram_sub_656fcbf" formatted="false">Chạm để xem bộ nhớ và quản lý ứng dụng</string>
-  <string name="copy_widget_ram_boost_widget_btn_ram_bo_eab2692" formatted="false">Xem bộ nhớ</string>
+  <string name="copy_widget_ram_boost_widget_tv_ram_sub_656fcbf" formatted="false">Chạm để chọn ứng dụng cần dừng</string>
+  <string name="copy_widget_ram_boost_widget_btn_ram_bo_eab2692" formatted="false">Mở giải phóng RAM</string>
   <string name="copy_widget_sot_widget_tv_sot_title_781e57a" formatted="false">⏱ SOT hyperos</string>
   <string name="copy_widget_sot_widget_tv_sot_battery_9d292c0" formatted="false">--%</string>
   <string name="copy_widget_sot_widget_tv_sot_temp_b6aba70" formatted="false">--°C</string>

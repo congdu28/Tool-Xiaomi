@@ -118,7 +118,7 @@ public final class RunningAppsHelper {
                 String pkg = ai.packageName;
                 boolean protectedApp = pkg.equals(context.getPackageName()) || pkg.equals("moe.shizuku.privileged.api")
                         || pkg.equals(homePkg) || (ime != null && ime.startsWith(pkg + "/"))
-                        || (power != null && power.isIgnoringBatteryOptimizations(pkg));
+                        || power == null || power.isIgnoringBatteryOptimizations(pkg);
                 boolean fixed = !RamCleanupPolicy.canStop(ai.uid, userId, false,
                         uidCounts.getOrDefault(ai.uid, 0) > 1, protectedApp);
                 result.entries.add(new Entry(pkg, pm.getApplicationLabel(ai).toString(), ai.uid,
@@ -150,7 +150,9 @@ public final class RunningAppsHelper {
                 else {
                     try {
                         // Recheck protection immediately before each operation, including concurrent preference changes.
-                        if (!eligibleNow(app, entry) || !processes().containsKey(entry.uid)) { result.skipped++; }
+                        if (!eligibleNow(app, entry) || !processes().containsKey(entry.uid) || cancelled.get()) {
+                            result.skipped++;
+                        }
                         else {
                             ShizukuHelper.ShellResult stop = ShizukuHelper.executeCommand("am force-stop --user "
                                     + (android.os.Process.myUid() / 100000) + " " + pkg);

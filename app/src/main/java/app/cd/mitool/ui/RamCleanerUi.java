@@ -16,32 +16,59 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import app.cd.mitool.R;
+import app.cd.mitool.util.RamBoosterHelper;
 import app.cd.mitool.util.RunningAppsHelper;
 import app.cd.mitool.util.ShizukuHelper;
 
 public final class RamCleanerUi {
-    private RamCleanerUi() {}
-    public static void show(Activity activity, Runnable onMemoryChanged) {
-        new Panel(activity, onMemoryChanged).show();
+    private final Activity activity;
+    private Panel panel;
+
+    public RamCleanerUi(Activity activity) {
+        this.activity = activity;
+    }
+
+    public void show(Runnable onMemoryChanged) {
+        if (panel != null && panel.alive()) return;
+        Panel opened = new Panel(activity, onMemoryChanged);
+        panel = opened;
+        opened.sheet.setOnDismissListener(dialog -> {
+            opened.cancelled.set(true);
+            if (panel == opened) panel = null;
+        });
+        opened.show();
+    }
+
+    public void refreshAccess() {
+        if (panel != null && panel.alive()) panel.refreshAccess();
+    }
+
+    public void dismiss() {
+        Panel closing = panel;
+        panel = null;
+        if (closing == null) return;
+        closing.cancelled.set(true);
+        closing.sheet.dismiss();
     }
     private static final class Panel {
         final Activity activity;
         final Runnable onMemoryChanged;
         final BottomSheetDialog sheet;
         final LinearLayout list;
-        final TextView status, result;
+        final TextView memory, status, result;
         final MaterialButton reload, connect, selectAll, stop;
         final Set<String> selected = new HashSet<>();
         final List<RunningAppsHelper.Entry> entries = new ArrayList<>();
         boolean busy;
+        boolean loadedWithAccess;
         final java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean();
         Panel(Activity activity, Runnable onMemoryChanged) {
             this.activity = activity; this.onMemoryChanged = onMemoryChanged;
             sheet = new BottomSheetDialog(activity);
             View root = LayoutInflater.from(activity).inflate(R.layout.bottom_sheet_running_apps, null);
             sheet.setContentView(root); SheetUi.configure(sheet);
-            sheet.setOnDismissListener(dialog -> cancelled.set(true));
             list = root.findViewById(R.id.ram_app_list); status = root.findViewById(R.id.ram_status);
+            memory = root.findViewById(R.id.ram_memory_now);
             result = root.findViewById(R.id.ram_result); reload = root.findViewById(R.id.ram_reload);
             connect = root.findViewById(R.id.ram_connect); selectAll = root.findViewById(R.id.ram_select_all);
             stop = root.findViewById(R.id.ram_stop_selected);
@@ -61,18 +88,54 @@ public final class RamCleanerUi {
             stop.setOnClickListener(v -> confirm());
         }
         boolean alive() { return !activity.isFinishing() && !activity.isDestroyed() && sheet.isShowing(); }
-        void show() { sheet.show(); load(); }
+        void show() {
+            sheet.show();
+            renderMemory(RamBoosterHelper.getMemoryStats(activity));
+            load();
+        }
+
+        void refreshAccess() {
+            updateAccessAction();
+            if (!busy && loadedWithAccess != ShizukuHelper.hasShizukuPermission()) load();
+        }
+
+        void renderMemory(RamBoosterHelper.MemoryStats stats) {
+            if (stats.totalMb > 0) {
+                memory.setText(activity.getString(R.string.ram_memory_now, stats.availMb, stats.totalMb));
+            } else {
+                memory.setText(R.string.ram_memory_unknown_now);
+            }
+        }
+
+        void updateAccessAction() {
+            if (ShizukuHelper.hasShizukuPermission()) {
+                connect.setVisibility(View.GONE);
+                return;
+            }
+            connect.setVisibility(View.VISIBLE);
+            connect.setText(ShizukuHelper.isShizukuRunning() ? R.string.ram_grant_shizuku
+                    : ShizukuHelper.isShizukuInstalled(activity) ? R.string.btn_shizuku_open : R.string.shizuku_install_action);
+        }
+
         void load() {
             if (busy || !alive()) return;
+            loadedWithAccess = ShizukuHelper.hasShizukuPermission();
+            updateAccessAction();
             setBusy(true); status.setText(R.string.ram_loading);
             RunningAppsHelper.load(activity, snapshot -> {
                 if (!alive()) return;
-                entries.clear(); entries.addAll(snapshot.entries);
+                entries.clear();
+                boolean accessChanged = loadedWithAccess != ShizukuHelper.hasShizukuPermission();
+                if (!accessChanged && snapshot.error == null) entries.addAll(snapshot.entries);
                 Set<String> allowed = new HashSet<>();
                 for (RunningAppsHelper.Entry e : entries) if (e.selectable()) allowed.add(e.packageName);
                 selected.retainAll(allowed);
                 setBusy(false);
-                connect.setVisibility(ShizukuHelper.hasShizukuPermission() ? View.GONE : View.VISIBLE);
+                updateAccessAction();
+                if (accessChanged) {
+                    load();
+                    return;
+                }
                 if (snapshot.error != null) status.setText(snapshot.error);
                 else if (entries.isEmpty()) status.setText(R.string.ram_empty);
             });
@@ -159,6 +222,7 @@ public final class RamCleanerUi {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     onMemoryChanged.run();
                     if (!alive()) return;
+                    renderMemory(value.after);
                     String text = activity.getString(R.string.ram_result, value.stopped, value.failed, value.skipped);
                     if (value.before.totalMb > 0 && value.after.totalMb > 0)
                         text += "\n\n" + activity.getString(R.string.ram_memory_change, value.before.availMb,
