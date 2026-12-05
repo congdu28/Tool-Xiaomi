@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -38,7 +39,9 @@ import app.cd.mitool.view.BatteryDrainChartView;
 import app.cd.mitool.widget.SotAppWidgetProvider;
 
 public final class BatteryScreen {
-    private static final long REFRESH_INTERVAL_MS = 5_000;
+    private static final long LIVE_REFRESH_MS = 10_000;
+    private static final long USAGE_REFRESH_MS = 15_000;
+    private static final long HISTORY_REFRESH_MS = 60_000;
 
     private final AppCompatActivity activity;
     private final PreferencesHelper prefs;
@@ -51,12 +54,13 @@ public final class BatteryScreen {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean showing;
     private boolean ownsCableTest;
+    private long lastHistoryRefresh = -HISTORY_REFRESH_MS;
 
     private final Runnable refreshTick = new Runnable() {
         @Override public void run() {
             if (!showing) return;
             refreshVisible();
-            handler.postDelayed(this, showingUsage() ? 3 * REFRESH_INTERVAL_MS : REFRESH_INTERVAL_MS);
+            handler.postDelayed(this, showingUsage() ? USAGE_REFRESH_MS : LIVE_REFRESH_MS);
         }
     };
 
@@ -199,26 +203,28 @@ public final class BatteryScreen {
         }
         if (usage != null) usage.setVisibility(useUsage ? View.VISIBLE : View.GONE);
         if (resetScroll) scroll.scrollTo(0, 0);
+        if (useUsage) cancelCableTest();
         if (showing) show(true);
     }
 
     public void show(boolean show) {
         showing = show;
         handler.removeCallbacks(refreshTick);
-        if (!show) return;
+        if (!show) {
+            cancelCableTest();
+            return;
+        }
         if (showingUsage()) loadBatteryDrainApps();
         refreshTick.run();
     }
 
-    public void refreshVisible() {
-        if (!showing) return;
+    private void refreshVisible() {
         if (showingUsage()) updateSotView();
-        else updateBatteryDisplay();
+        else if (!ownsCableTest) updateBatteryDisplay();
     }
 
     public void destroy() {
         show(false);
-        if (ownsCableTest) ChargingTesterHelper.stopCableTest();
     }
 
     private void setupCurrentBatteryControls() {
@@ -249,6 +255,7 @@ public final class BatteryScreen {
                 .show());
         activity.findViewById(R.id.btn_customize_sot_widget).setOnClickListener(v -> openWidgetSettings.run());
         btnRefreshDrainApps.setOnClickListener(v -> {
+            lastHistoryRefresh = -HISTORY_REFRESH_MS;
             updateSotView();
             loadBatteryDrainApps();
         });
@@ -282,8 +289,7 @@ public final class BatteryScreen {
 
     private void toggleCableTest() {
         if (ownsCableTest) {
-            ChargingTesterHelper.stopCableTest();
-            finishCableTest(R.string.battery_cable_start);
+            cancelCableTest();
             return;
         }
 
@@ -323,8 +329,15 @@ public final class BatteryScreen {
         pbCableTest.setVisibility(View.GONE);
     }
 
+    private void cancelCableTest() {
+        if (!ownsCableTest) return;
+        ChargingTesterHelper.stopCableTest();
+        finishCableTest(R.string.battery_cable_start);
+    }
+
     private void updateSotView() {
         if (tvSotDuration == null) return;
+        BatteryHelper.BatteryInfo state = BatteryHelper.getBatteryState(activity);
         long sotMillis = SotHelper.getScreenOnTimeMillis(activity);
         tvSotDuration.setText(SotHelper.formatDuration(sotMillis));
 
@@ -346,12 +359,11 @@ public final class BatteryScreen {
         }
 
         if (tvSotUnplugInfo != null) {
-            int level = BatteryHelper.getBatteryPercentage(activity);
-            tvSotUnplugInfo.setText(SotHelper.getUnplugSummary(activity, level));
+            tvSotUnplugInfo.setText(SotHelper.getUnplugSummary(activity, state.level));
         }
 
         // Update Battery Estimator (On-screen & Mixed duration)
-        SotHelper.BatteryEstimate estimate = SotHelper.getBatteryEstimate(activity);
+        SotHelper.BatteryEstimate estimate = SotHelper.getBatteryEstimate(activity, state, sotMillis);
         if (tvSotEstimateScreenOn != null) {
             tvSotEstimateScreenOn.setText(estimate.formattedSot);
         }
@@ -362,12 +374,16 @@ public final class BatteryScreen {
             tvSotDrainRate.setText(estimate.formattedRate);
         }
 
-        updateDrainChart();
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastHistoryRefresh >= HISTORY_REFRESH_MS) {
+            lastHistoryRefresh = now;
+            updateDrainChart(state);
+        }
     }
 
-    private void updateDrainChart() {
+    private void updateDrainChart(BatteryHelper.BatteryInfo state) {
         if (chartBatteryDrain == null) return;
-        List<BatteryHistoryHelper.BatteryPoint> history = BatteryHistoryHelper.getHistory(activity);
+        List<BatteryHistoryHelper.BatteryPoint> history = BatteryHistoryHelper.getHistory(activity, state);
         chartBatteryDrain.setData(history);
 
         if (tvDrainChartSummary != null) {

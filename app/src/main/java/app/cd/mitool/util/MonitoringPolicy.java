@@ -9,10 +9,22 @@ public final class MonitoringPolicy {
         return clock || chargingNotification || targetAlert || fullAlert || temperatureAlert || voice;
     }
 
-    public static long notificationInterval(boolean screenOn, boolean secondsClock, boolean charging) {
+    public static long notificationInterval(boolean screenOn, boolean secondsClock, boolean liveCharging) {
         if (!screenOn) return 0;
         if (secondsClock) return 1000;
-        return charging ? 5000 : 60000;
+        return liveCharging ? 10_000 : 0;
+    }
+
+    public static long gameHudInterval(boolean screenOn, boolean fpsVisible, boolean otherMetricVisible) {
+        if (!screenOn) return 0;
+        if (fpsVisible) return 2_000;
+        return otherMetricVisible ? 6_000 : 0;
+    }
+
+    static final long AUTOMATIC_UPDATE_COOLDOWN_MS = 30 * 60_000L;
+
+    public static boolean automaticUpdateDue(long now, long lastAttempt) {
+        return lastAttempt <= 0 || lastAttempt > now || now - lastAttempt >= AUTOMATIC_UPDATE_COOLDOWN_MS;
     }
 
     public static boolean isRapidDrain(int drop, long elapsedMs) {

@@ -1,10 +1,8 @@
 package app.cd.mitool.receiver;
 
-import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.provider.Settings;
 
 import app.cd.mitool.LockscreenChargingActivity;
@@ -12,7 +10,6 @@ import app.cd.mitool.service.NotificationClockService;
 import app.cd.mitool.util.BatteryHelper;
 import app.cd.mitool.util.PreferencesHelper;
 import app.cd.mitool.util.SotHelper;
-import app.cd.mitool.util.VoiceAlertHelper;
 import app.cd.mitool.view.ChargingHudView;
 
 public class BatteryReceiver extends BroadcastReceiver {
@@ -25,9 +22,7 @@ public class BatteryReceiver extends BroadcastReceiver {
         String action = intent.getAction();
 
         if (Intent.ACTION_POWER_CONNECTED.equals(action)) {
-            // Read realtime battery info
-            BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryInfo(context);
-            info.isCharging = true;
+            BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryState(context);
 
             // Subtle haptic feedback
             BatteryHelper.vibrateDevice(context, 80);
@@ -39,9 +34,6 @@ public class BatteryReceiver extends BroadcastReceiver {
             SotHelper.onPowerConnected(context, info.level);
             app.cd.mitool.widget.SotAppWidgetProvider.updateAllWidgets(context);
             app.cd.mitool.widget.RamBoostAppWidgetProvider.updateAllWidgets(context);
-
-            // Voice announcement
-
 
             // Reconcile all explicitly enabled monitoring features, without enabling the clock.
             NotificationClockService.sync(context, action);
@@ -59,7 +51,7 @@ public class BatteryReceiver extends BroadcastReceiver {
             // 3. Dynamic HUD pill if enabled
             if (prefs.isChargingHudEnabled() && Settings.canDrawOverlays(context)) {
                 try {
-                    ChargingHudView.show(context, info);
+                    ChargingHudView.show(context, BatteryHelper.measureElectricalData(context, info, true));
                 } catch (Exception ignored) {
                 }
             }
@@ -72,7 +64,7 @@ public class BatteryReceiver extends BroadcastReceiver {
 
         } else if (Intent.ACTION_POWER_DISCONNECTED.equals(action)) {
             // Read realtime battery info
-            BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryInfo(context);
+            BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryState(context);
 
             // Battery history record
             app.cd.mitool.util.BatteryHistoryHelper.recordSnapshot(context, info.level, false);
@@ -81,9 +73,6 @@ public class BatteryReceiver extends BroadcastReceiver {
             SotHelper.onPowerDisconnected(context, info.level);
             app.cd.mitool.widget.SotAppWidgetProvider.updateAllWidgets(context);
             app.cd.mitool.widget.RamBoostAppWidgetProvider.updateAllWidgets(context);
-
-            // Voice announcement
-
 
             NotificationClockService.sync(context, action);
         }

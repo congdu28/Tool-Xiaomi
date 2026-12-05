@@ -129,7 +129,6 @@ public class MainActivity extends AppCompatActivity {
         updateShizukuDisplay();
         updateToolsCardSummaries();
         refreshOpenSheets();
-        if (battery != null && navigation.selected() == R.id.nav_battery && resumed) battery.show(true);
     }
 
     private void refreshOpenSheets() {
@@ -1376,14 +1375,12 @@ public class MainActivity extends AppCompatActivity {
         if (batteryReceiver != null) return;
         batteryReceiver = new BroadcastReceiver() {
             @Override public void onReceive(Context context, Intent intent) {
-                int destination = navigation.selected();
-                if (destination == R.id.nav_home) overview.refresh();
-                if (destination == R.id.nav_battery) battery.refreshVisible();
+                if (!isInitialStickyBroadcast() && navigation.selected() == R.id.nav_home) {
+                    overview.refreshBattery(BatteryHelper.readBatteryState(intent));
+                }
             }
         };
         IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-        filter.addAction(Intent.ACTION_POWER_CONNECTED);
-        filter.addAction(Intent.ACTION_POWER_DISCONNECTED);
         registerReceiver(batteryReceiver, filter);
     }
 
@@ -1646,9 +1643,7 @@ public class MainActivity extends AppCompatActivity {
         refreshOpenSheets();
         registerBatteryMonitorReceiver();
 
-        if (prefs != null && System.currentTimeMillis() - prefs.getLastUpdateCheckTime() > 30 * 60 * 1000L) {
-            UpdateHelper.checkForUpdate(this, false);
-        }
+        UpdateHelper.checkForUpdate(this, false);
     }
 
     @Override

@@ -14,11 +14,12 @@ import android.content.pm.ServiceInfo;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
-import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.text.TextUtils;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -43,7 +44,12 @@ import java.util.Locale;
 
 import app.cd.mitool.MainActivity;
 import app.cd.mitool.R;
+import app.cd.mitool.util.BatteryHelper;
+import app.cd.mitool.util.GameThermalPolicy;
+import app.cd.mitool.util.GamingFpsHelper;
+import app.cd.mitool.util.MonitoringPolicy;
 import app.cd.mitool.util.PreferencesHelper;
+import app.cd.mitool.util.RefreshRateHelper;
 
 public class FloatingGameHudService extends Service {
 
@@ -52,6 +58,10 @@ public class FloatingGameHudService extends Service {
 
     private static final String CHANNEL_ID = "mitool_game_hud_channel_v1";
     public static final int NOTIFICATION_ID = 5005;
+
+    private static final long DETAIL_INTERVAL_MS = 6_000;
+    private static final long HARDWARE_RETRY_MS = 60_000;
+    private static final int FPS = 1, TEMP = 2, CPU = 4, RAM = 8, POWER = 16;
 
     private static final String[] HARDWARE_FPS_SYSFS = {
             "/sys/class/drm/card0/sde-crtc-0/measured_fps",
@@ -103,7 +113,6 @@ public class FloatingGameHudService extends Service {
 
     private PreferencesHelper prefs;
     private ActivityManager activityManager;
-    private BatteryManager batteryManager;
 
     private boolean isExpanded = false;
     private boolean isScreenOn = true;
@@ -119,45 +128,52 @@ public class FloatingGameHudService extends Service {
     private int currentCpuUsage = 0;
 
     // Battery / Power / Thermal variables
-    private float currentTemp = 36.0f;
-    private float currentPowerW = 0.0f;
-    private boolean isCharging = false;
+    private float currentTemp = Float.NaN;
     private int currentThermalStatus = -1;
 
     private final Handler metricsHandler = new Handler(Looper.getMainLooper());
-    private Runnable metricsRunnable;
+    private final Runnable metricsRunnable = this::refreshVisibleMetrics;
+    private boolean receiverRegistered;
+    private boolean hudAttached;
+    private String hardwareFpsPath;
+    private long nextHardwareProbe;
+    private long lastDetailRefresh = -DETAIL_INTERVAL_MS;
+    private int visibleMetrics;
 
-    private int readHardwareFps() {
-        for (String path : HARDWARE_FPS_SYSFS) {
-            try {
-                File file = new File(path);
-                if (!file.exists() || !file.canRead()) continue;
-                try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(file)))) {
-                    String line = br.readLine();
-                    if (line != null) {
-                        line = line.trim();
-                        if (line.toLowerCase(Locale.US).contains("fps")) {
-                            line = line.replaceAll("[^0-9.]", " ").trim();
-                            String[] parts = line.split("\\s+");
-                            if (parts.length > 0 && !parts[0].isEmpty()) {
-                                float val = Float.parseFloat(parts[0]);
-                                int fps = Math.round(val);
-                                if (fps >= 10 && fps <= 240) return fps;
-                            }
-                        } else if (!line.isEmpty()) {
-                            try {
-                                float val = Float.parseFloat(line);
-                                int fps = Math.round(val);
-                                if (fps >= 10 && fps <= 240) return fps;
-                            } catch (NumberFormatException ignored) {
-                            }
-                        }
-                    }
-                }
-            } catch (Throwable ignored) {
+    private int readHardwareFps(long now) {
+        if (hardwareFpsPath != null) {
+            int fps = readFpsFile(hardwareFpsPath);
+            if (fps > 0) return fps;
+            hardwareFpsPath = null;
+            nextHardwareProbe = now + HARDWARE_RETRY_MS;
+        }
+        if (now < nextHardwareProbe) return -1;
+        for (String candidate : HARDWARE_FPS_SYSFS) {
+            File file = new File(candidate);
+            if (!file.canRead()) continue;
+            int fps = readFpsFile(candidate);
+            if (fps > 0) {
+                hardwareFpsPath = candidate;
+                return fps;
             }
         }
+        nextHardwareProbe = now + HARDWARE_RETRY_MS;
         return -1;
+    }
+
+    private int readFpsFile(String path) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(path)))) {
+            String line = reader.readLine();
+            if (line == null) return -1;
+            String value = line.trim();
+            if (value.toLowerCase(Locale.US).contains("fps")) {
+                value = value.replaceAll("[^0-9.]", " ").trim().split("\\s+", 2)[0];
+            }
+            int fps = Math.round(Float.parseFloat(value));
+            return fps >= 10 && fps <= 240 ? fps : -1;
+        } catch (java.io.IOException | NumberFormatException | SecurityException ignored) {
+            return -1;
+        }
     }
 
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
@@ -168,15 +184,10 @@ public class FloatingGameHudService extends Service {
 
             if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                 isScreenOn = false;
-                if (metricsRunnable != null) {
-                    metricsHandler.removeCallbacks(metricsRunnable);
-                }
+                metricsHandler.removeCallbacks(metricsRunnable);
             } else if (Intent.ACTION_SCREEN_ON.equals(action)) {
                 isScreenOn = true;
-                if (metricsRunnable != null) {
-                    metricsHandler.removeCallbacks(metricsRunnable);
-                    metricsHandler.post(metricsRunnable);
-                }
+                startMetricPolling();
             }
         }
     };
@@ -188,7 +199,6 @@ public class FloatingGameHudService extends Service {
         android.os.PowerManager power = (android.os.PowerManager) getSystemService(POWER_SERVICE);
         isScreenOn = power != null && power.isInteractive();
         activityManager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-        batteryManager = (BatteryManager) getSystemService(Context.BATTERY_SERVICE);
 
         // Detect screen refresh rate safely via DisplayManager
         try {
@@ -355,6 +365,7 @@ public class FloatingGameHudService extends Service {
             applyHudCustomizations();
 
             windowManager.addView(hudRootView, params);
+            hudAttached = true;
             prefs.setGameHudEnabled(true);
         } catch (Throwable t) {
             hudRootView = null;
@@ -539,6 +550,7 @@ public class FloatingGameHudService extends Service {
                             isExpanded = !isExpanded;
                             prefs.setGameHudExpanded(isExpanded);
                             updateDisplayMode();
+                            startMetricPolling();
                             if (windowManager != null && hudRootView != null && params != null) {
                                 try {
                                     windowManager.updateViewLayout(hudRootView, params);
@@ -558,6 +570,7 @@ public class FloatingGameHudService extends Service {
     }
 
     private void registerScreenStateReceiver() {
+        if (receiverRegistered) return;
         try {
             IntentFilter filter = new IntentFilter();
             filter.addAction(Intent.ACTION_SCREEN_ON);
@@ -569,55 +582,88 @@ public class FloatingGameHudService extends Service {
             } else {
                 registerReceiver(screenReceiver, filter);
             }
-        } catch (Throwable ignored) {
+            receiverRegistered = true;
+        } catch (RuntimeException ignored) {
         }
     }
 
     private void startMetricPolling() {
-        metricsRunnable = new Runnable() {
-            @Override
-            public void run() {
-                if (isScreenOn) {
-                    if (prefs.isGameHudShowFps()) {
-                        int hwFps = readHardwareFps();
-                        hardwareFpsAvailable = hwFps > 0;
-                        currentFps = hardwareFpsAvailable ? hwFps
-                                : app.cd.mitool.util.RefreshRateHelper.getCurrentRefreshRate(FloatingGameHudService.this);
-                        updateFpsViews();
-                    }
-                    if (isExpanded && prefs.isGameHudShowCpu()) {
-                        measureCpuUsage();
-                    }
-                    if (prefs.isGameHudShowTemp() || (isExpanded && prefs.isGameHudShowPower())) {
-                        measureBatteryMetrics();
-                        currentThermalStatus = app.cd.mitool.util.GamingFpsHelper.getThermalStatus(FloatingGameHudService.this);
-                    }
-                    updateMetricsViews();
-                }
-                if (isScreenOn) metricsHandler.postDelayed(this, 1000);
-            }
-        };
-        if (isScreenOn) metricsHandler.post(metricsRunnable);
+        metricsHandler.removeCallbacks(metricsRunnable);
+        visibleMetrics = visibleMetricMask();
+        lastDetailRefresh = -DETAIL_INTERVAL_MS;
+        lastCpuTotal = 0;
+        if (isScreenOn && hudAttached && visibleMetrics != 0) metricsHandler.post(metricsRunnable);
     }
 
-    private void measureBatteryMetrics() {
-        try {
-            Intent bIntent = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-            if (bIntent != null) {
-                int tempRaw = bIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
-                currentTemp = tempRaw > 0 ? (tempRaw / 10.0f) : 36.0f;
-
-                int status = bIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-                isCharging = (status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                              status == BatteryManager.BATTERY_STATUS_FULL);
-
-                int voltageMv = bIntent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 4000);
-                int currentMa = batteryManager == null ? 0 : app.cd.mitool.util.BatteryMeasurements.milliAmps(
-                        batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
-                currentPowerW = app.cd.mitool.util.BatteryMeasurements.watts(voltageMv, currentMa);
-            }
-        } catch (Throwable ignored) {
+    private int visibleMetricMask() {
+        int metrics = (prefs.isGameHudShowFps() ? FPS : 0) | (prefs.isGameHudShowTemp() ? TEMP : 0);
+        if (isExpanded) {
+            if (prefs.isGameHudShowCpu()) metrics |= CPU;
+            if (prefs.isGameHudShowRam()) metrics |= RAM;
+            if (prefs.isGameHudShowPower()) metrics |= POWER;
         }
+        return metrics;
+    }
+
+    private void refreshVisibleMetrics() {
+        if (!hudAttached) return;
+        boolean showFps = (visibleMetrics & FPS) != 0;
+        boolean showDetails = (visibleMetrics & ~FPS) != 0;
+        long interval = MonitoringPolicy.gameHudInterval(isScreenOn, showFps, showDetails);
+        if (interval == 0) return;
+
+        long now = SystemClock.elapsedRealtime();
+        if (showFps) {
+            int hwFps = readHardwareFps(now);
+            hardwareFpsAvailable = hwFps > 0;
+            currentFps = hardwareFpsAvailable ? hwFps : RefreshRateHelper.getCurrentRefreshRate(this);
+            updateFpsViews();
+        }
+        if (showDetails && now - lastDetailRefresh >= DETAIL_INTERVAL_MS) {
+            lastDetailRefresh = now;
+            if ((visibleMetrics & CPU) != 0) {
+                measureCpuUsage();
+                updateText(tvExpCpu, currentCpuUsage + "%");
+            }
+            if ((visibleMetrics & RAM) != 0) updateText(tvExpRam, getRamUsagePercent() + "%");
+            boolean showTemp = (visibleMetrics & TEMP) != 0;
+            boolean showPower = (visibleMetrics & POWER) != 0;
+            if (showTemp || showPower) updateBatteryViews(showTemp, showPower);
+        }
+        metricsHandler.postDelayed(metricsRunnable, interval);
+    }
+
+    private void updateBatteryViews(boolean showTemperature, boolean showPower) {
+        BatteryHelper.BatteryInfo battery = BatteryHelper.getBatteryState(this);
+        if (showTemperature) {
+            currentTemp = battery.hasTemperature ? battery.temperature : Float.NaN;
+            currentThermalStatus = GamingFpsHelper.getThermalStatus(this);
+            boolean throttling = GameThermalPolicy.isThrottlingThermalStatus(currentThermalStatus);
+            String temperature = Float.isNaN(currentTemp) ? getString(R.string.value_unknown)
+                    : String.format(Locale.getDefault(), "%.1f°C", currentTemp);
+            int tempColor = Color.parseColor("#00E5FF");
+            if (currentTemp >= 43.0f || currentThermalStatus >= 3) {
+                tempColor = Color.parseColor("#FF5252");
+            } else if (currentTemp >= 40.0f || throttling) {
+                tempColor = Color.parseColor("#FF9800");
+            }
+            TextView label = isExpanded ? tvExpTemp : tvCompactTemp;
+            updateText(label, throttling ? temperature + (isExpanded ? " (Giảm xung)" : " ⚠") : temperature);
+            if (label != null && label.getCurrentTextColor() != tempColor) label.setTextColor(tempColor);
+        }
+        if (showPower) {
+            BatteryHelper.measureElectricalData(this, battery, false);
+            if (battery.powerWatt > 0.05f && (battery.isCharging || !battery.isPlugged)) {
+                updateText(tvExpPower, String.format(Locale.getDefault(), "%s%.1fW",
+                        battery.isCharging ? "⚡ +" : "-", battery.powerWatt));
+            } else {
+                updateText(tvExpPower, battery.isCharging ? "Đang sạc" : "-- W");
+            }
+        }
+    }
+
+    private void updateText(TextView view, String text) {
+        if (view != null && !TextUtils.equals(view.getText(), text)) view.setText(text);
     }
 
     private void measureCpuUsage() {
@@ -665,7 +711,6 @@ public class FloatingGameHudService extends Service {
     }
 
     private void updateFpsViews() {
-        if (!prefs.isGameHudShowFps()) return;
         String fpsText = currentFps + (hardwareFpsAvailable ? " FPS (HW)" : " Hz");
         int fpsColor = Color.parseColor("#00E676"); // Default Neon Green
         if (hardwareFpsAvailable && currentFps < 55) {
@@ -674,51 +719,9 @@ public class FloatingGameHudService extends Service {
             fpsColor = Color.parseColor("#FF9800"); // Orange (throttled)
         }
 
-        if (tvCompactFps != null) {
-            tvCompactFps.setText(fpsText);
-            tvCompactFps.setTextColor(fpsColor);
-        }
-        if (tvExpFps != null) {
-            tvExpFps.setText(fpsText);
-            tvExpFps.setTextColor(fpsColor);
-        }
-    }
-
-    private void updateMetricsViews() {
-        boolean throttling = app.cd.mitool.util.GameThermalPolicy.isThrottlingThermalStatus(currentThermalStatus);
-        String tempText = String.format(Locale.getDefault(), "%.1f°C", currentTemp);
-        int tempColor = Color.parseColor("#00E5FF");
-        if (currentTemp >= 43.0f || currentThermalStatus >= 3) {
-            tempColor = Color.parseColor("#FF5252");
-        } else if (currentTemp >= 40.0f || throttling) {
-            tempColor = Color.parseColor("#FF9800");
-        }
-
-        if (prefs.isGameHudShowTemp() && tvCompactTemp != null) {
-            tvCompactTemp.setText(throttling ? tempText + " ⚠" : tempText);
-            tvCompactTemp.setTextColor(tempColor);
-        }
-
-        if (isExpanded) {
-            if (prefs.isGameHudShowCpu() && tvExpCpu != null) {
-                tvExpCpu.setText(currentCpuUsage + "%");
-            }
-            if (prefs.isGameHudShowRam() && tvExpRam != null) {
-                tvExpRam.setText(getRamUsagePercent() + "%");
-            }
-            if (prefs.isGameHudShowTemp() && tvExpTemp != null) {
-                tvExpTemp.setText(throttling ? tempText + " (Giảm xung)" : tempText);
-                tvExpTemp.setTextColor(tempColor);
-            }
-            if (prefs.isGameHudShowPower() && tvExpPower != null) {
-                if (currentPowerW > 0.05f) {
-                    String pfx = isCharging ? "⚡ +" : "-";
-                    tvExpPower.setText(String.format(Locale.getDefault(), "%s%.1fW", pfx, currentPowerW));
-                } else {
-                    tvExpPower.setText(isCharging ? "Đang sạc" : "-- W");
-                }
-            }
-        }
+        TextView label = isExpanded ? tvExpFps : tvCompactFps;
+        updateText(label, fpsText);
+        if (label != null && label.getCurrentTextColor() != fpsColor) label.setTextColor(fpsColor);
     }
 
     @Override
@@ -730,6 +733,7 @@ public class FloatingGameHudService extends Service {
                 return START_NOT_STICKY;
             } else if (ACTION_RELOAD_SETTINGS.equals(action)) {
                 applyHudCustomizations();
+                if (visibleMetrics != visibleMetricMask()) startMetricPolling();
                 return START_NOT_STICKY;
             }
         }
@@ -762,17 +766,9 @@ public class FloatingGameHudService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        try {
-            unregisterReceiver(screenReceiver);
-        } catch (Throwable ignored) {
-        }
-
-        if (metricsHandler != null && metricsRunnable != null) {
-            try {
-                metricsHandler.removeCallbacks(metricsRunnable);
-            } catch (Throwable ignored) {
-            }
-        }
+        if (receiverRegistered) unregisterReceiver(screenReceiver);
+        hudAttached = false;
+        metricsHandler.removeCallbacks(metricsRunnable);
 
         if (windowManager != null && hudRootView != null) {
             try {

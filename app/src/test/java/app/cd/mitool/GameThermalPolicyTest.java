@@ -43,10 +43,10 @@ public class GameThermalPolicyTest {
         assertEquals(60, aovCool60.targetFps);
         assertEquals(GameThermalPolicy.DOWNSCALE_DISABLE, aovCool60.downscale);
         assertEquals(GameThermalPolicy.MODE_STANDARD, aovCool60.gameMode);
-        assertTrue(aovCool60.alignDisplayHz);
+        assertFalse(aovCool60.alignDisplayHz);
         assertTrue(aovCool60.keepJoyoseEnabled);
-        assertTrue(aovCool60.precompileProfile);
-        assertTrue(aovCool60.trimCachedProcesses);
+        assertFalse(aovCool60.precompileProfile);
+        assertFalse(aovCool60.trimCachedProcesses);
 
         GameThermalPolicy.Config aovBal90 = GameThermalPolicy.presetConfig(
                 GameThermalPolicy.Preset.BALANCED_90, "com.garena.game.kgvn");

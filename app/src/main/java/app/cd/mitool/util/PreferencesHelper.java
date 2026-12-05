@@ -468,6 +468,7 @@ public class PreferencesHelper {
 
     // App Updater state
     public static final String KEY_LAST_UPDATE_CHECK_TIME = "last_update_check_time";
+    private static final String KEY_LAST_AUTOMATIC_UPDATE_ATTEMPT = "last_automatic_update_attempt";
 
     public long getLastUpdateCheckTime() {
         return prefs.getLong(KEY_LAST_UPDATE_CHECK_TIME, 0);
@@ -475,6 +476,14 @@ public class PreferencesHelper {
 
     public void setLastUpdateCheckTime(long time) {
         prefs.edit().putLong(KEY_LAST_UPDATE_CHECK_TIME, time).apply();
+    }
+
+    long getLastAutomaticUpdateAttempt() {
+        return prefs.getLong(KEY_LAST_AUTOMATIC_UPDATE_ATTEMPT, 0);
+    }
+
+    void setLastAutomaticUpdateAttempt(long time) {
+        prefs.edit().putLong(KEY_LAST_AUTOMATIC_UPDATE_ATTEMPT, time).apply();
     }
 
     // Mini Game HUD (Floating FPS & Performance Monitor)
@@ -707,7 +716,7 @@ public class PreferencesHelper {
     }
 
     public boolean isGameOptAlignHz() {
-        return prefs.getBoolean(KEY_GAME_OPT_ALIGN_HZ, true);
+        return prefs.getBoolean(KEY_GAME_OPT_ALIGN_HZ, false);
     }
 
     public void setGameOptAlignHz(boolean align) {
@@ -715,7 +724,7 @@ public class PreferencesHelper {
     }
 
     public boolean isGameOptPrecompile() {
-        return prefs.getBoolean(KEY_GAME_OPT_PRECOMPILE, true);
+        return prefs.getBoolean(KEY_GAME_OPT_PRECOMPILE, false);
     }
 
     public void setGameOptPrecompile(boolean precompile) {
@@ -723,7 +732,7 @@ public class PreferencesHelper {
     }
 
     public boolean isGameOptTrimBg() {
-        return prefs.getBoolean(KEY_GAME_OPT_TRIM_BG, true);
+        return prefs.getBoolean(KEY_GAME_OPT_TRIM_BG, false);
     }
 
     public void setGameOptTrimBg(boolean trim) {

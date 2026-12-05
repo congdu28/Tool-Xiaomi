@@ -92,16 +92,27 @@ public class UpdateHelper {
         checkForUpdate(context, isManualCheck, null);
     }
 
+    private static synchronized boolean reserveAutomaticCheck(Context context) {
+        PreferencesHelper prefs = new PreferencesHelper(context);
+        long now = System.currentTimeMillis();
+        if (!MonitoringPolicy.automaticUpdateDue(now, prefs.getLastAutomaticUpdateAttempt())
+                || !MonitoringPolicy.automaticUpdateDue(now, prefs.getLastUpdateCheckTime())) return false;
+        prefs.setLastAutomaticUpdateAttempt(now);
+        return true;
+    }
+
     public static void checkForUpdate(final Context context, final boolean isManualCheck, final UpdateCheckListener listener) {
+        if (context == null || (!isManualCheck && !reserveAutomaticCheck(context))) return;
         if (listener != null) {
             listener.onStart();
         }
         executor.execute(new Runnable() {
             @Override
             public void run() {
+                HttpURLConnection conn = null;
                 try {
                     URL url = new URL(GITHUB_RELEASE_API);
-                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn = (HttpURLConnection) url.openConnection();
                     conn.setRequestMethod("GET");
                     conn.setRequestProperty("Accept", "application/vnd.github.v3+json");
                     conn.setRequestProperty("User-Agent", "MiTool-Android");
@@ -110,13 +121,11 @@ public class UpdateHelper {
 
                     int responseCode = conn.getResponseCode();
                     if (responseCode == 200) {
-                        BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
                         StringBuilder sb = new StringBuilder();
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            sb.append(line);
+                        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+                            String line;
+                            while ((line = reader.readLine()) != null) sb.append(line);
                         }
-                        reader.close();
 
                         JSONObject json = new JSONObject(sb.toString());
                         final String tagName = json.optString("tag_name", "");
@@ -220,6 +229,8 @@ public class UpdateHelper {
                             }
                         }
                     });
+                } finally {
+                    if (conn != null) conn.disconnect();
                 }
             }
         });

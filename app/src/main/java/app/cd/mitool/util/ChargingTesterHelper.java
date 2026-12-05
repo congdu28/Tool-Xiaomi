@@ -27,7 +27,7 @@ public final class ChargingTesterHelper {
     public static void startCableTest(Context context, CableTestListener listener) {
         stopCableTest();
         Context app = context.getApplicationContext();
-        if (!BatteryHelper.getBatteryInfo(app).isCharging) {
+        if (!BatteryHelper.getBatteryState(app).isCharging) {
             listener.onError(app.getString(R.string.battery_cable_not_charging));
             return;
         }
@@ -40,7 +40,8 @@ public final class ChargingTesterHelper {
 
             @Override public void run() {
                 if (activeTest != this) return;
-                BatteryHelper.BatteryInfo live = BatteryHelper.getBatteryInfo(app);
+                BatteryHelper.BatteryInfo live = BatteryHelper.getBatteryState(app);
+                if (live.isCharging) BatteryHelper.measureElectricalData(app, live, false);
                 if (!live.isCharging || live.currentMa <= 0 || live.voltageMv <= 0) {
                     stopCableTest();
                     listener.onError(app.getString(!live.isCharging

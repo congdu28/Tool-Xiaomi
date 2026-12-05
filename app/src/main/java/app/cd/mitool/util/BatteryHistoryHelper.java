@@ -86,10 +86,8 @@ public class BatteryHistoryHelper {
     }
 
     /** Returns recorded observations only. v3 intentionally excludes old synthetic history. */
-    public static synchronized List<BatteryPoint> getHistory(Context context) {
-        if (context == null) return new ArrayList<>();
-        BatteryHelper.BatteryInfo battery = BatteryHelper.getBatteryInfo(context);
-        recordSnapshot(context, battery.level, battery.isCharging);
+    public static synchronized List<BatteryPoint> getHistory(Context context, BatteryHelper.BatteryInfo battery) {
+        if (battery.hasLevel) recordSnapshot(context, battery.level, battery.isPlugged);
         long now = System.currentTimeMillis();
         List<BatteryPoint> result = new ArrayList<>();
         for (BatteryPoint point : getRawHistory(new PreferencesHelper(context))) {

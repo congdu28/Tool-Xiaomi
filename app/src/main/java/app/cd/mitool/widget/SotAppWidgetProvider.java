@@ -103,11 +103,12 @@ public class SotAppWidgetProvider extends AppWidgetProvider {
         // 1. Calculate SOT & Battery
         long sotMillis = SotHelper.getScreenOnTimeMillis(context);
         String sotTimeStr = SotHelper.formatDuration(sotMillis);
-        int batteryPct = BatteryHelper.getBatteryPercentage(context);
-        float temp = BatteryHelper.getBatteryTemperature(context);
+        BatteryHelper.BatteryInfo battery = BatteryHelper.getBatteryState(context);
+        int batteryPct = battery.level;
+        float temp = battery.temperature;
         String totalUsageStr = SotHelper.getTotalUsageDuration(context);
         String summary = SotHelper.getUnplugSummary(context, batteryPct);
-        SotHelper.BatteryEstimate estimate = SotHelper.getBatteryEstimate(context);
+        SotHelper.BatteryEstimate estimate = SotHelper.getBatteryEstimate(context, battery, sotMillis);
 
         views.setTextViewText(R.id.widget_tv_sot_time, sotTimeStr);
 

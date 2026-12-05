@@ -99,6 +99,10 @@ def expect_notification(text):
         time.sleep(0.5)
     raise AssertionError("Missing notification state: " + text + "\n" + record)
 
+def clock_title():
+    record = expect_notification("🕒")
+    return next(line.strip() for line in record.splitlines() if "android.title=" in line and "🕒" in line)
+
 def service_alive():
     output = adb("shell", "dumpsys", "activity", "services", "app.cd.mitool")
     return any(b"* ServiceRecord{" in line and b"app.cd.mitool/.service.NotificationClockService" in line
@@ -148,9 +152,18 @@ try:
     toggle_full_audio()
     close_sheet()
     # The launcher shortcut uses the same on/off path as the notification tile.
-    for _ in range(2):
-        adb("shell", "am", "start", "-n", "app.cd.mitool/.ToggleNotificationActivity")
-        time.sleep(0.5)
+    adb("shell", "am", "start", "-n", "app.cd.mitool/.ToggleNotificationActivity")
+    clock_title()
+    adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
+    time.sleep(1.5)
+    sleeping_title = clock_title()
+    time.sleep(2)
+    assert clock_title() == sleeping_title, "Seconds clock kept ticking with the screen off."
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
+    time.sleep(1.5)
+    assert clock_title() != sleeping_title, "Seconds clock did not resume after screen wake."
+    adb("shell", "am", "start", "-n", "app.cd.mitool/.ToggleNotificationActivity")
     assert service_alive(), "Clock toggle stopped charging/alert monitoring."
     expect_notification("Mi Tool • Theo dõi pin")
     battery("level", 100); battery("status", 5)
@@ -166,6 +179,10 @@ try:
     close_sheet(); open_feature("canh bao", "card_tool_battery_alert")
     tap("bs_switch_charging_notification")
     assert service_alive(), "Turning off charging status stopped the full-battery alert."
+    battery("level", 74)
+    expect_notification("74%")
+    battery("level", 73)
+    expect_notification("73%")
     toggle_full_audio()
     for _ in range(10):
         if not service_alive(): break
@@ -188,4 +205,6 @@ try:
     assert "FATAL EXCEPTION" not in logs, logs
     print("Charging notification integration passed: independent switch, plug/full/unplug, clock toggle, alerts and stop.", flush=True)
 finally:
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
     adb("shell", "dumpsys", "battery", "reset")

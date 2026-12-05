@@ -278,12 +278,12 @@ public class SotHelper {
     /**
      * Estimates remaining on-screen and mixed battery usage based on actual consumption since unplug.
      */
-    public static BatteryEstimate getBatteryEstimate(Context context) {
+    public static BatteryEstimate getBatteryEstimate(Context context, BatteryHelper.BatteryInfo state, long screenOnMillis) {
         if (context == null) {
             return new BatteryEstimate(0, 0, 0f, "--", "--", "--");
         }
         PreferencesHelper prefs = new PreferencesHelper(context);
-        int currentLevel = BatteryHelper.getBatteryPercentage(context);
+        int currentLevel = state.level;
         if (currentLevel <= 0) {
             return new BatteryEstimate(0, 0, 0f, "0 phút", "0 phút", "0%");
         }
@@ -291,7 +291,7 @@ public class SotHelper {
         long lastUnplug = prefs.getSotLastUnplugTime();
         BatteryEstimatePolicy.Estimate measured = prefs.isSotTrackerActive() ? BatteryEstimatePolicy.fromSession(
                 prefs.getSotLastUnplugLevel(), currentLevel, System.currentTimeMillis() - lastUnplug,
-                getScreenOnTimeMillis(context), BatteryHelper.isCharging(context)) : null;
+                screenOnMillis, state.isPlugged) : null;
         if (measured == null) return new BatteryEstimate(0, 0, 0, "Đang thu thập", "Đang thu thập", "Chưa đủ số đo của phiên dùng pin");
         return new BatteryEstimate(measured.screenMinutes, measured.mixedMinutes, measured.percentPerHour,
                 formatDuration(measured.screenMinutes * 60000L), formatDuration(measured.mixedMinutes * 60000L),

@@ -95,13 +95,8 @@ public final class DeviceOverview {
     }
 
     public void refresh() {
-        BatteryHelper.BatteryInfo battery = BatteryHelper.getBatteryInfo(activity);
+        refreshBattery(BatteryHelper.getBatteryState(activity));
         DeviceInfoHelper.MemoryStats ram = DeviceInfoHelper.getRamStats(activity);
-        String unknown = activity.getString(R.string.value_unknown);
-        String percent = battery.hasLevel ? activity.getString(R.string.overview_percent, battery.level) : unknown;
-        text(R.id.tv_overview_battery, percent);
-        text(R.id.tv_overview_temperature, battery.hasTemperature
-                ? formatted(R.string.message_5b83308024, battery.temperature) : unknown);
         text(R.id.tv_overview_memory, activity.getString(R.string.overview_percent, ram.percentUsed));
         if (!isDetailsExpanded()) return;
 
@@ -119,10 +114,6 @@ public final class DeviceOverview {
         text(R.id.tv_spec_storage_sub, formatted(R.string.message_4921cf7858, storage.freeGb, storage.percentUsed));
         progress(R.id.pb_spec_storage, storage.percentUsed);
 
-        String powerSource = battery.isPlugged ? battery.plugTypeName : activity.getString(R.string.battery_on_battery);
-        text(R.id.tv_spec_battery_percent, activity.getString(R.string.overview_battery_detail, percent, powerSource));
-        text(R.id.tv_spec_battery_temp_voltage,
-                formatted(R.string.message_30f6ffc400, battery.temperature, battery.voltageMv / 1000.0f));
         BatteryHelper.BatteryCapacityData capacity = BatteryHelper.getBatteryCapacityData(activity);
         text(R.id.tv_spec_battery_capacity, capacity.designMah > 0
                 ? activity.getString(R.string.overview_design_capacity, capacity.designMah)
@@ -131,6 +122,19 @@ public final class DeviceOverview {
                 ? activity.getString(R.string.overview_cycle_count, capacity.cycleCount)
                 : activity.getString(R.string.copy_message_mainactivity_5c35654));
         text(R.id.tv_spec_battery_health, capacity.healthDescription);
+    }
+
+    public void refreshBattery(BatteryHelper.BatteryInfo battery) {
+        String unknown = activity.getString(R.string.value_unknown);
+        String percent = battery.hasLevel ? activity.getString(R.string.overview_percent, battery.level) : unknown;
+        text(R.id.tv_overview_battery, percent);
+        text(R.id.tv_overview_temperature, battery.hasTemperature
+                ? formatted(R.string.message_5b83308024, battery.temperature) : unknown);
+        if (!isDetailsExpanded()) return;
+        String powerSource = battery.isPlugged ? battery.plugTypeName : activity.getString(R.string.battery_on_battery);
+        text(R.id.tv_spec_battery_percent, activity.getString(R.string.overview_battery_detail, percent, powerSource));
+        text(R.id.tv_spec_battery_temp_voltage, battery.hasTemperature && battery.voltageMv > 0
+                ? formatted(R.string.message_30f6ffc400, battery.temperature, battery.voltageMv / 1000.0f) : unknown);
     }
 
     private void requestHardwareDetails() {

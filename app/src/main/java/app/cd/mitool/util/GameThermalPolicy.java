@@ -127,7 +127,8 @@ public final class GameThermalPolicy {
      * Build preset config adapted to the game's workload profile:
      * - CPU_BOUND (e.g. Liên Quân Mobile, Honor of Kings, Wild Rift): keeps 100% native resolution
      *   (`disable` downscale) so UI/minimap stay crisp, focusing thermal savings on FPS cap (cuts CPU
-     *   simulation/render-thread work), Display Hz alignment, ART pre-compilation, and CPU background relief.
+     *   simulation/render-thread work). Global display Hz, ART compilation, and background cleanup
+     *   are opt-in custom actions.
      * - GPU_BOUND (e.g. Genshin Impact, Honkai: Star Rail, PUBG): adds GPU downscale (0.8 / 0.85).
      * - BALANCED (other games): gentle GPU downscale (0.85 / 0.9).
      */
@@ -136,18 +137,18 @@ public final class GameThermalPolicy {
         if (preset == Preset.COOL_60) {
             String scale = profile == WorkloadProfile.CPU_BOUND ? DOWNSCALE_DISABLE
                     : (profile == WorkloadProfile.GPU_BOUND ? "0.8" : "0.85");
-            return new Config(Preset.COOL_60, MODE_STANDARD, 60, scale, true, true, true, true);
+            return new Config(Preset.COOL_60, MODE_STANDARD, 60, scale, false, false, false, true);
         }
         if (preset == Preset.BALANCED_90) {
             String scale = profile == WorkloadProfile.CPU_BOUND ? DOWNSCALE_DISABLE
                     : (profile == WorkloadProfile.GPU_BOUND ? "0.85" : "0.9");
-            return new Config(Preset.BALANCED_90, MODE_STANDARD, 90, scale, true, true, true, true);
+            return new Config(Preset.BALANCED_90, MODE_STANDARD, 90, scale, false, false, false, true);
         }
         if (preset == Preset.RESTORE_DEFAULT) {
             return new Config(Preset.RESTORE_DEFAULT, MODE_STANDARD, 0, DOWNSCALE_DISABLE, false, false, false, true);
         }
         String customScale = profile == WorkloadProfile.CPU_BOUND ? DOWNSCALE_DISABLE : "0.85";
-        return new Config(Preset.CUSTOM, MODE_STANDARD, 60, customScale, false, true, true, true);
+        return new Config(Preset.CUSTOM, MODE_STANDARD, 60, customScale, false, false, false, true);
     }
 
     public static boolean validPackage(String pkg) {

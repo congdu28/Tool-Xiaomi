@@ -22,8 +22,8 @@ public class BatteryMonitoringTest {
     @Test public void screenOffNeverSchedulesPollingAndSecondsAreOptIn() {
         assertEquals(0, MonitoringPolicy.notificationInterval(false, true, true));
         assertEquals(0, MonitoringPolicy.notificationInterval(false, false, false));
-        assertEquals(60000, MonitoringPolicy.notificationInterval(true, false, false));
-        assertEquals(5000, MonitoringPolicy.notificationInterval(true, false, true));
+        assertEquals(0, MonitoringPolicy.notificationInterval(true, false, false));
+        assertEquals(10_000, MonitoringPolicy.notificationInterval(true, false, true));
         assertEquals(1000, MonitoringPolicy.notificationInterval(true, true, false));
     }
     @Test public void rapidDrainDependsOnElapsedTimeAndMinimumObservation() {

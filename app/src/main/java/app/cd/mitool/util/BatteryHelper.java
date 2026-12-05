@@ -35,13 +35,14 @@ public class BatteryHelper {
         public String healthDescription;
     }
 
-    public static BatteryInfo getBatteryInfo(Context context) {
-        Intent batteryStatus = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        return getBatteryInfo(context, batteryStatus);
+    public static BatteryInfo getBatteryState(Context context) {
+        return readBatteryState(context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
     }
 
-    public static BatteryInfo getBatteryInfo(Context context, Intent intent) {
+    /** Reads broadcast fields only, without polling the current sensor or charging estimator. */
+    public static BatteryInfo readBatteryState(Intent intent) {
         BatteryInfo info = new BatteryInfo();
+        info.estimatedMinutesToFull = -1;
         if (intent == null) {
             info.level = 50;
             info.isCharging = false;
@@ -107,48 +108,43 @@ public class BatteryHelper {
                 break;
         }
 
-        // Current & Power calculation
-        BatteryManager bm = (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
-        int currentNow = 0;
-        long systemRemainingMs = -1;
-
-        if (bm != null) {
-            currentNow = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && info.isCharging) {
-                try {
-                    systemRemainingMs = bm.computeChargeTimeRemaining();
-                } catch (Exception ignored) {
-                }
-            }
-        }
-
-        info.currentMa = BatteryMeasurements.milliAmps(currentNow);
-        info.powerWatt = BatteryMeasurements.watts(info.voltageMv, info.currentMa);
-        // Missing sensor readings stay unavailable; never fabricate discharge/charge power.
-
-        // Calculate estimated minutes
         if (info.isFull && info.isPlugged) {
             info.estimatedMinutesToFull = 0;
             info.formattedEta = "Pin đã sạc đầy 100%";
-        } else if (!info.isCharging) {
-            info.estimatedMinutesToFull = -1;
-            info.formattedEta = info.isPlugged ? "Đã kết nối sạc; hệ thống đang tạm ngừng sạc" : formatRemainingTime(info.level);
-        } else if (info.isFull) {
-            info.estimatedMinutesToFull = 0;
-            info.formattedEta = "Pin đã sạc đầy 100%";
+        } else if (info.isCharging) {
+            info.formattedEta = "Đang ước lượng thời gian sạc...";
         } else {
-            info.estimatedMinutesToFull = calculateEstimatedMinutes(info.level, info.currentMa, info.plugType, systemRemainingMs, info.powerWatt);
-            if (info.estimatedMinutesToFull <= 0) {
-                info.formattedEta = "Đang ước lượng thời gian sạc...";
-            } else {
-                long fullTimestamp = System.currentTimeMillis() + (info.estimatedMinutesToFull * 60 * 1000L);
-                SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
-                String fullTimeStr = timeFormat.format(new Date(fullTimestamp));
-                info.formattedEta = "Còn ~" + info.estimatedMinutesToFull + " phút (Đầy lúc " + fullTimeStr + ")";
+            info.formattedEta = info.isPlugged ? "Đã kết nối sạc; hệ thống đang tạm ngừng sạc" : formatRemainingTime(info.level);
+        }
+        return info;
+    }
+
+    public static BatteryInfo getBatteryInfo(Context context) {
+        return measureElectricalData(context, getBatteryState(context), true);
+    }
+
+    public static BatteryInfo measureElectricalData(Context context, BatteryInfo state, boolean includeEta) {
+        BatteryManager manager = (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
+        int current = manager == null ? 0 : manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+        state.currentMa = BatteryMeasurements.milliAmps(current);
+        state.powerWatt = BatteryMeasurements.watts(state.voltageMv, state.currentMa);
+        if (!includeEta || !state.isCharging || state.isFull) return state;
+
+        long remaining = -1;
+        if (manager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                remaining = manager.computeChargeTimeRemaining();
+            } catch (RuntimeException ignored) {
             }
         }
-
-        return info;
+        state.estimatedMinutesToFull = calculateEstimatedMinutes(
+                state.level, state.currentMa, state.plugType, remaining, state.powerWatt);
+        if (state.estimatedMinutesToFull > 0) {
+            long fullTimestamp = System.currentTimeMillis() + state.estimatedMinutesToFull * 60_000L;
+            String fullTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(fullTimestamp));
+            state.formattedEta = "Còn ~" + state.estimatedMinutesToFull + " phút (Đầy lúc " + fullTime + ")";
+        }
+        return state;
     }
 
     public static String formatRemainingTime(int level) {
@@ -295,23 +291,23 @@ public class BatteryHelper {
     }
 
     public static int getBatteryPercentage(Context context) {
-        return getBatteryInfo(context).level;
+        return getBatteryState(context).level;
     }
 
     public static boolean isCharging(Context context) {
-        return getBatteryInfo(context).isCharging;
+        return getBatteryState(context).isCharging;
     }
 
     public static float getBatteryTemperature(Context context) {
-        return getBatteryInfo(context).temperature;
+        return getBatteryState(context).temperature;
     }
 
     public static float getBatteryVoltage(Context context) {
-        return getBatteryInfo(context).voltageMv / 1000.0f;
+        return getBatteryState(context).voltageMv / 1000.0f;
     }
 
     public static int getPlugType(Context context) {
-        return getBatteryInfo(context).plugType;
+        return getBatteryState(context).plugType;
     }
 
     public static String getEstimatedChargeTime(Context context) {
@@ -319,11 +315,11 @@ public class BatteryHelper {
     }
 
     public static float getBatteryPowerWatts(Context context) {
-        return getBatteryInfo(context).powerWatt;
+        return measureElectricalData(context, getBatteryState(context), false).powerWatt;
     }
 
     public static int getBatteryCurrentNow(Context context) {
-        return getBatteryInfo(context).currentMa;
+        return measureElectricalData(context, getBatteryState(context), false).currentMa;
     }
 
     public static class BatteryCapacityData {

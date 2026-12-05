@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.service.quicksettings.TileService;
 
 import androidx.core.app.NotificationCompat;
@@ -25,6 +26,8 @@ import java.util.Locale;
 import app.cd.mitool.MainActivity;
 import app.cd.mitool.R;
 import app.cd.mitool.util.BatteryHelper;
+import app.cd.mitool.util.BatteryHistoryHelper;
+import app.cd.mitool.util.MonitoringPolicy;
 import app.cd.mitool.util.PreferencesHelper;
 import app.cd.mitool.util.SotHelper;
 import app.cd.mitool.util.VoiceAlertHelper;
@@ -49,17 +52,33 @@ public class NotificationClockService extends Service {
 
     private NotificationManager notificationManager;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private Runnable tickerRunnable;
+    private static final long BATTERY_DETAIL_INTERVAL_MS = 10_000;
+    private static final long PASSIVE_NOTIFICATION_INTERVAL_MS = 60_000;
+
+    private final Runnable ticker = new Runnable() {
+        @Override public void run() {
+            long interval = notificationInterval();
+            if (interval == 0) return;
+            updateNotification(false);
+            handler.postDelayed(this, interval);
+        }
+    };
     private SimpleDateFormat timeFormat;
     private SimpleDateFormat dateFormat;
+    private PendingIntent openSettingsIntent;
+    private PendingIntent stopClockIntent;
     private PreferencesHelper prefs;
 
     private boolean isScreenOn = true;
     private final app.cd.mitool.util.BatteryAlertPolicy alertPolicy = new app.cd.mitool.util.BatteryAlertPolicy();
     private BatteryHelper.BatteryInfo cachedBattery;
-    private long lastBatteryRead;
+    private BatteryNotice batteryNotice;
+    private boolean noticeIncludesChargeDetails;
+    private long lastBatteryDetails = -BATTERY_DETAIL_INTERVAL_MS;
     private long lastNotificationUpdate;
     private app.cd.mitool.util.PowerConnectionPolicy powerConnection;
+
+    private record BatteryNotice(String summary, String detail, int icon) {}
 
     private final BroadcastReceiver stateReceiver = new BroadcastReceiver() {
         @Override
@@ -67,39 +86,38 @@ public class NotificationClockService extends Service {
             if (intent == null || intent.getAction() == null) return;
             String action = intent.getAction();
 
-            if (Intent.ACTION_POWER_DISCONNECTED.equals(action)) {
-                handlePowerState(false, true, BatteryHelper.getBatteryInfo(context));
-                // When unplugged: Seamlessly switch to battery status, keeping unified notification active
-                cachedBattery = BatteryHelper.getBatteryInfo(context);
-                lastBatteryRead = android.os.SystemClock.elapsedRealtime();
-                updateNotification(true);
-            } else if (Intent.ACTION_POWER_CONNECTED.equals(action)) {
-                handlePowerState(true, true, BatteryHelper.getBatteryInfo(context));
-                cachedBattery = BatteryHelper.getBatteryInfo(context);
-                lastBatteryRead = android.os.SystemClock.elapsedRealtime();
-                updateNotification(true);
-                startTicker();
-            } else if (Intent.ACTION_SCREEN_OFF.equals(action)) {
-                isScreenOn = false;
-                SotHelper.onScreenOff(context);
-                if (tickerRunnable != null) {
-                    handler.removeCallbacks(tickerRunnable);
+            switch (action) {
+                case Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED ->
+                        handlePowerState(Intent.ACTION_POWER_CONNECTED.equals(action), true,
+                                BatteryHelper.getBatteryState(context));
+                case Intent.ACTION_SCREEN_OFF -> {
+                    isScreenOn = false;
+                    SotHelper.onScreenOff(context);
+                    handler.removeCallbacks(ticker);
                 }
-            } else if (Intent.ACTION_SCREEN_ON.equals(action)) {
-                isScreenOn = true;
-                SotHelper.onScreenOn(context);
-                updateNotification(true);
-                startTicker();
-            } else if (Intent.ACTION_BATTERY_CHANGED.equals(action)) {
-                boolean wasPlugged = cachedBattery != null && cachedBattery.isPlugged;
-                BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryInfo(context, intent);
-                handlePowerState(info.isPlugged, false, info);
-                cachedBattery = info;
-                lastBatteryRead = android.os.SystemClock.elapsedRealtime();
-                checkBatteryAlerts(info);
-                updateNotification(wasPlugged != info.isPlugged);
-                if (wasPlugged != info.isPlugged) startTicker();
-                app.cd.mitool.util.BatteryHistoryHelper.recordSnapshot(context, info.level, info.isPlugged);
+                case Intent.ACTION_SCREEN_ON -> {
+                    isScreenOn = true;
+                    SotHelper.onScreenOn(context);
+                    updateNotification(true);
+                    startTicker();
+                }
+                case Intent.ACTION_BATTERY_CHANGED -> {
+                    BatteryHelper.BatteryInfo previous = cachedBattery;
+                    BatteryHelper.BatteryInfo info = BatteryHelper.readBatteryState(intent);
+                    cachedBattery = info;
+                    handlePowerState(info.isPlugged, false, info);
+                    checkBatteryAlerts(info);
+                    boolean chargingChanged = previous.isPlugged != info.isPlugged
+                            || previous.isCharging != info.isCharging || previous.isFull != info.isFull;
+                    if (chargingChanged) lastBatteryDetails = -BATTERY_DETAIL_INTERVAL_MS;
+                    boolean statusChanged = chargingChanged
+                            || previous.hasLevel != info.hasLevel || previous.level != info.level;
+                    if (statusChanged && !measuresChargingPower()) lastBatteryDetails = -BATTERY_DETAIL_INTERVAL_MS;
+                    updateNotification(statusChanged);
+                    if (chargingChanged) startTicker();
+                    if (info.hasLevel) BatteryHistoryHelper.recordSnapshot(context, info.level, info.isPlugged);
+                }
+                default -> {}
             }
         }
     };
@@ -126,10 +144,12 @@ public class NotificationClockService extends Service {
             }
         }
 
-        cachedBattery = BatteryHelper.getBatteryInfo(this);
+        cachedBattery = BatteryHelper.getBatteryState(this);
         powerConnection = new app.cd.mitool.util.PowerConnectionPolicy(cachedBattery.isPlugged);
+        createNotificationActions();
         createChannel();
         startForeground(NOTIF_ID, buildUnifiedNotification());
+        lastNotificationUpdate = SystemClock.elapsedRealtime();
         registerStateReceivers();
         startTicker();
         notifyTileUpdate();
@@ -185,57 +205,35 @@ public class NotificationClockService extends Service {
         }
     }
 
-    private Notification buildUnifiedNotification() {
-        Date now = new Date();
-        String timeStr = timeFormat.format(now);
-        String dateStr = dateFormat.format(now);
-
-        Intent openApp = new Intent(this, MainActivity.class);
-        openApp.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        openApp.putExtra("extra_open_battery_alert", true);
-        PendingIntent pendingIntent = PendingIntent.getActivity(this, 4004, openApp,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        // Reuse the latest broadcast/sensor reading across one-second clock updates.
-        long elapsed = android.os.SystemClock.elapsedRealtime();
-        if (cachedBattery == null || elapsed - lastBatteryRead >= 5000) {
-            cachedBattery = BatteryHelper.getBatteryInfo(this);
-            lastBatteryRead = elapsed;
-        }
+    private BatteryNotice buildBatteryNotice() {
         BatteryHelper.BatteryInfo info = cachedBattery;
-
-        String title = prefs.isNotifClockEnabled() ? "🕒 " + timeStr + "  (" + dateStr + ")" : "Mi Tool • Theo dõi pin";
+        boolean measured = measuresChargingPower();
+        if (measured) BatteryHelper.measureElectricalData(this, info, true);
         String summaryText;
         StringBuilder bigText = new StringBuilder();
 
         if (info.isPlugged) {
-            String powerStr = info.powerWatt > 0 ? String.format(Locale.US, "%.1fW", info.powerWatt) : getString(R.string.charging_notif_power_unknown);
-            String etaShort = info.estimatedMinutesToFull > 0 ? ("Còn ~" + info.estimatedMinutesToFull + "p") : info.formattedEta;
-            summaryText = "⚡ " + info.level + "% • " + powerStr + " • " + String.format(Locale.US, "%.1f°C", info.temperature) + " • " + etaShort;
-
-            // Expanded detail
             String chargingState = getString(info.isFull ? R.string.charging_notif_full
                     : info.isCharging ? R.string.charging_notif_active : R.string.charging_notif_paused);
+            String powerStr = measured && info.powerWatt > 0
+                    ? String.format(Locale.US, "%.1fW", info.powerWatt) : getString(R.string.charging_notif_power_unknown);
+            String etaShort = info.estimatedMinutesToFull > 0 ? ("Còn ~" + info.estimatedMinutesToFull + "p") : info.formattedEta;
+            summaryText = "⚡ " + info.level + "% • "
+                    + (measured ? powerStr + " • " + String.format(Locale.US, "%.1f°C", info.temperature) + " • " + etaShort
+                            : String.format(Locale.US, "%.1f°C", info.temperature) + " • " + chargingState);
             bigText.append(chargingState).append(": ").append(info.level).append("% (").append(info.plugTypeName).append(")");
-            if (info.powerWatt > 0) {
+            if (measured && info.powerWatt > 0) {
                 bigText.append(" • Công suất: ").append(String.format(Locale.US, "%.1fW", info.powerWatt));
             }
             bigText.append("\n");
 
-            if (info.estimatedMinutesToFull > 0) {
-                long fullTimestamp = System.currentTimeMillis() + (info.estimatedMinutesToFull * 60 * 1000L);
-                String fullTimeStr = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(fullTimestamp));
-                bigText.append("⏳ Dự kiến sạc đầy: Còn ~").append(info.estimatedMinutesToFull)
-                        .append(" phút nữa (Đầy lúc ").append(fullTimeStr).append(")\n");
-            } else {
-                bigText.append("⏳ ").append(info.formattedEta).append("\n");
-            }
+            if (measured || !info.isCharging) bigText.append("⏳ ").append(info.formattedEta).append("\n");
 
             bigText.append("🌡️ Nhiệt độ pin: ").append(String.format(Locale.US, "%.1f°C", info.temperature));
             if (info.voltageMv > 0) {
                 bigText.append(" • ").append(String.format(Locale.US, "%.2fV", info.voltageMv / 1000.0f));
             }
-            if (info.currentMa > 0) {
+            if (measured && info.currentMa > 0) {
                 bigText.append(" • ").append(info.currentMa).append("mA");
             }
         } else {
@@ -249,39 +247,67 @@ public class NotificationClockService extends Service {
             bigText.append("\n🩺 Tình trạng pin: ").append(info.healthDescription);
         }
 
-        int iconRes = info.isPlugged ? R.drawable.ic_battery_bolt : R.drawable.ic_clock;
+        return new BatteryNotice(summaryText, bigText.toString(),
+                info.isPlugged ? R.drawable.ic_battery_bolt : R.drawable.ic_clock);
+    }
 
-        Intent deleteIntent = new Intent(this, NotificationClockService.class);
-        deleteIntent.setAction(ACTION_STOP);
-        PendingIntent deletePi = PendingIntent.getService(this, 1, deleteIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    private boolean measuresChargingPower() {
+        return isScreenOn && cachedBattery != null && cachedBattery.isCharging && !cachedBattery.isFull
+                && (prefs.isLockscreenNotifEnabled() || prefs.isNotifClockEnabled());
+    }
+
+    private Notification buildUnifiedNotification() {
+        long now = SystemClock.elapsedRealtime();
+        boolean includesChargeDetails = measuresChargingPower();
+        if (batteryNotice == null || includesChargeDetails != noticeIncludesChargeDetails
+                || now - lastBatteryDetails >= BATTERY_DETAIL_INTERVAL_MS) {
+            batteryNotice = buildBatteryNotice();
+            noticeIncludesChargeDetails = includesChargeDetails;
+            lastBatteryDetails = now;
+        }
+        boolean secondsEnabled = prefs.isNotifClockEnabled();
+        String title = "Mi Tool • Theo dõi pin";
+        if (secondsEnabled) {
+            Date time = new Date();
+            title = "🕒 " + timeFormat.format(time) + "  (" + dateFormat.format(time) + ")";
+        }
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle(title)
-                .setContentText(summaryText)
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(bigText.toString()))
-                .setSmallIcon(iconRes)
-                .setContentIntent(pendingIntent)
+                .setContentText(batteryNotice.summary())
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(batteryNotice.detail()))
+                .setSmallIcon(batteryNotice.icon())
+                .setContentIntent(openSettingsIntent)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_STATUS);
-        if (prefs.isNotifClockEnabled()) builder.addAction(android.R.drawable.ic_menu_close_clear_cancel,
-                getString(R.string.charging_notif_clock_off), deletePi);
-        builder.addAction(android.R.drawable.ic_menu_manage, getString(R.string.charging_notif_open_settings), pendingIntent);
+        if (secondsEnabled) builder.addAction(android.R.drawable.ic_menu_close_clear_cancel,
+                getString(R.string.charging_notif_clock_off), stopClockIntent);
+        builder.addAction(android.R.drawable.ic_menu_manage, getString(R.string.charging_notif_open_settings), openSettingsIntent);
         return builder.build();
     }
 
-    private void updateNotification() { updateNotification(false); }
+    private void createNotificationActions() {
+        Intent openApp = new Intent(this, MainActivity.class);
+        openApp.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        openApp.putExtra("extra_open_battery_alert", true);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        openSettingsIntent = PendingIntent.getActivity(this, NOTIF_ID, openApp, flags);
+
+        Intent stop = new Intent(this, NotificationClockService.class).setAction(ACTION_STOP);
+        stopClockIntent = PendingIntent.getService(this, 1, stop, flags);
+    }
+
+    private long notificationInterval() {
+        return MonitoringPolicy.notificationInterval(isScreenOn, prefs.isNotifClockEnabled(), measuresChargingPower());
+    }
 
     private void updateNotification(boolean force) {
-        long now = android.os.SystemClock.elapsedRealtime();
-        long interval = app.cd.mitool.util.MonitoringPolicy.notificationInterval(isScreenOn,
-                prefs.isNotifClockEnabled(), cachedBattery != null && cachedBattery.isPlugged);
-        // Battery broadcasts can still deliver alerts while the screen is off, without
-        // rebuilding the notification for every sensor change.
-        if (!force && now - lastNotificationUpdate < (interval == 0 ? 60000 : interval)) return;
+        long now = SystemClock.elapsedRealtime();
+        long interval = notificationInterval();
+        if (!force && now - lastNotificationUpdate < (interval == 0 ? PASSIVE_NOTIFICATION_INTERVAL_MS : interval)) return;
         if (notificationManager != null) {
             notificationManager.notify(NOTIF_ID, buildUnifiedNotification());
             lastNotificationUpdate = now;
@@ -289,17 +315,9 @@ public class NotificationClockService extends Service {
     }
 
     private void startTicker() {
-        if (tickerRunnable != null) handler.removeCallbacks(tickerRunnable);
-        if (!isScreenOn) return;
-        tickerRunnable = new Runnable() {
-            @Override public void run() {
-                updateNotification();
-                long interval = app.cd.mitool.util.MonitoringPolicy.notificationInterval(isScreenOn,
-                        prefs.isNotifClockEnabled(), cachedBattery != null && cachedBattery.isPlugged);
-                if (interval > 0) handler.postDelayed(this, interval);
-            }
-        };
-        handler.post(tickerRunnable);
+        handler.removeCallbacks(ticker);
+        long interval = notificationInterval();
+        if (interval > 0) handler.postDelayed(ticker, interval);
     }
 
     private void handlePowerState(boolean plugged, boolean explicit, BatteryHelper.BatteryInfo info) {
@@ -340,9 +358,7 @@ public class NotificationClockService extends Service {
     }
 
     private void dismissAndStop() {
-        if (handler != null && tickerRunnable != null) {
-            handler.removeCallbacks(tickerRunnable);
-        }
+        handler.removeCallbacks(ticker);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE);
         } else {
@@ -390,7 +406,7 @@ public class NotificationClockService extends Service {
         }
         if (intent != null && intent.hasExtra("power_event")) {
             String powerEvent = intent.getStringExtra("power_event");
-            BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryInfo(this);
+            BatteryHelper.BatteryInfo info = BatteryHelper.getBatteryState(this);
             boolean connected = Intent.ACTION_POWER_CONNECTED.equals(powerEvent);
             if (info.isPlugged == connected) handlePowerState(connected, true, info);
         }
@@ -405,9 +421,7 @@ public class NotificationClockService extends Service {
         super.onDestroy();
         BatteryHelper.stopAlertTone();
         if (!new app.cd.mitool.util.AlertAudioSettings(this).hasVoiceEnabled()) VoiceAlertHelper.destroy();
-        if (handler != null && tickerRunnable != null) {
-            handler.removeCallbacks(tickerRunnable);
-        }
+        handler.removeCallbacks(ticker);
         try {
             unregisterReceiver(stateReceiver);
         } catch (Exception ignored) {

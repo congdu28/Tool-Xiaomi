@@ -209,7 +209,7 @@ public class GamingFpsHelper {
         final Context app = context.getApplicationContext();
         EXECUTOR.execute(() -> {
             int thermalStatus = getThermalStatus(app);
-            float tempC = BatteryHelper.getBatteryInfo(app).temperature;
+            float tempC = BatteryHelper.getBatteryState(app).temperature;
             JoyoseStatus joyoseStatus = checkJoyoseStatus(app);
             boolean hasShizuku = ShizukuHelper.hasShizukuPermission();
             boolean interventionActive = false;

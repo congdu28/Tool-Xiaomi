@@ -10,12 +10,12 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
-import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -32,6 +32,7 @@ import java.util.Locale;
 
 import app.cd.mitool.MainActivity;
 import app.cd.mitool.R;
+import app.cd.mitool.util.BatteryHelper;
 import app.cd.mitool.util.PreferencesHelper;
 
 public class FloatingClockService extends Service {
@@ -41,6 +42,7 @@ public class FloatingClockService extends Service {
 
     private static final String CHANNEL_ID = "mitool_clock_service";
     private static final int NOTIFICATION_ID = 1001;
+    private static final long FRACTION_TICK_MS = 100;
 
     private WindowManager windowManager;
     private View floatingView;
@@ -51,29 +53,31 @@ public class FloatingClockService extends Service {
 
     private PreferencesHelper prefs;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private Runnable clockRunnable;
+    private final Runnable clockRunnable = this::tickClock;
 
     private SimpleDateFormat sdfStandard;
-
-    private int lastBatteryLevel = -1;
-    private long lastBatteryCheckTime = 0;
+    private long lastSecond = Long.MIN_VALUE;
+    private String timeOfLastSecond;
+    private boolean overlayAttached;
     private boolean isScreenOn = true;
 
     private final android.content.BroadcastReceiver screenReceiver = new android.content.BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (intent == null || intent.getAction() == null) return;
-            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
-                isScreenOn = false;
-                if (handler != null && clockRunnable != null) {
+            switch (intent.getAction()) {
+                case Intent.ACTION_SCREEN_OFF -> {
+                    isScreenOn = false;
                     handler.removeCallbacks(clockRunnable);
                 }
-            } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
-                isScreenOn = true;
-                if (clockRunnable != null) {
-                    handler.removeCallbacks(clockRunnable);
-                    handler.post(clockRunnable);
+                case Intent.ACTION_SCREEN_ON -> {
+                    isScreenOn = true;
+                    startClockTicker();
                 }
+                case Intent.ACTION_BATTERY_CHANGED -> {
+                    if (showsBattery()) updateBatteryLabel(BatteryHelper.readBatteryState(intent));
+                }
+                default -> {}
             }
         }
     };
@@ -101,6 +105,7 @@ public class FloatingClockService extends Service {
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(Intent.ACTION_BATTERY_CHANGED);
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
@@ -206,7 +211,9 @@ public class FloatingClockService extends Service {
 
         try {
             windowManager.addView(floatingView, params);
-        } catch (Exception ignored) {
+            overlayAttached = true;
+        } catch (RuntimeException e) {
+            stopSelf();
         }
     }
 
@@ -305,47 +312,34 @@ public class FloatingClockService extends Service {
     }
 
     private void startClockTicker() {
-        if (!isScreenOn) return;
-        if (clockRunnable != null) {
-            handler.removeCallbacks(clockRunnable);
-        }
-        clockRunnable = new Runnable() {
-            @Override
-            public void run() {
-                if (!isScreenOn) return;
-                updateTime();
-                boolean showMs = prefs.isClockShowMs();
-                long delay = showMs ? 45 : (1000 - (System.currentTimeMillis() % 1000));
-                handler.postDelayed(this, Math.max(15, delay));
-            }
-        };
-        handler.post(clockRunnable);
+        handler.removeCallbacks(clockRunnable);
+        if (isScreenOn && overlayAttached) handler.post(clockRunnable);
     }
 
-    private void updateTime() {
-        Date now = new Date();
-        boolean showMs = prefs.isClockShowMs();
-        String timeStr = showMs ? sdfStandard.format(now) + String.format(Locale.getDefault(), ".%02d", (now.getTime() % 1000) / 10) : sdfStandard.format(now);
-        if (tvClock != null) {
-            tvClock.setText(timeStr);
+    private void tickClock() {
+        if (!isScreenOn || !overlayAttached) return;
+        long now = System.currentTimeMillis();
+        long second = now / 1000;
+        if (lastSecond != second) {
+            lastSecond = second;
+            timeOfLastSecond = sdfStandard.format(new Date(now));
         }
+        boolean showFraction = prefs.isClockShowMs();
+        int hundredths = (int) ((now % 1000) / 10);
+        String text = showFraction ? timeOfLastSecond + (hundredths < 10 ? ".0" : ".") + hundredths : timeOfLastSecond;
+        if (tvClock != null && !TextUtils.equals(tvClock.getText(), text)) tvClock.setText(text);
+        long interval = showFraction ? FRACTION_TICK_MS : 1000;
+        handler.postDelayed(clockRunnable, Math.max(15, interval - (now % interval)));
+    }
 
-        // Periodically refresh battery if enabled (every 5 seconds)
-        if (prefs.isClockShowBattery() && tvBattery != null) {
-            long currentMillis = System.currentTimeMillis();
-            if (currentMillis - lastBatteryCheckTime > 5000 || lastBatteryLevel == -1) {
-                lastBatteryCheckTime = currentMillis;
-                Intent batteryStatus = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-                if (batteryStatus != null) {
-                    int level = batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-                    int scale = batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-                    if (level >= 0 && scale > 0) {
-                        lastBatteryLevel = Math.round((level / (float) scale) * 100);
-                        tvBattery.setText(lastBatteryLevel + "%");
-                    }
-                }
-            }
-        }
+    private boolean showsBattery() {
+        return tvBattery != null && tvBattery.getVisibility() == View.VISIBLE;
+    }
+
+    private void updateBatteryLabel(BatteryHelper.BatteryInfo battery) {
+        String label = battery.hasLevel ? getString(R.string.overview_percent, battery.level)
+                : getString(R.string.value_unknown);
+        if (!TextUtils.equals(tvBattery.getText(), label)) tvBattery.setText(label);
     }
 
     @Override
@@ -389,10 +383,8 @@ public class FloatingClockService extends Service {
             }
         }
 
-        if (clockRunnable != null && isScreenOn) {
-            handler.removeCallbacks(clockRunnable);
-            handler.post(clockRunnable);
-        }
+        if (showsBattery()) updateBatteryLabel(BatteryHelper.getBatteryState(this));
+        startClockTicker();
 
         return START_STICKY;
     }
@@ -400,9 +392,8 @@ public class FloatingClockService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (handler != null && clockRunnable != null) {
-            handler.removeCallbacks(clockRunnable);
-        }
+        overlayAttached = false;
+        handler.removeCallbacks(clockRunnable);
         try {
             unregisterReceiver(screenReceiver);
         } catch (Exception ignored) {
