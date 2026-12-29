@@ -224,7 +224,7 @@ public class BatteryHelper {
                 Ringtone tone = RingtoneManager.getRingtone(context.getApplicationContext(), source);
                 if (tone == null) continue;
                 tone.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                        .setUsage(new AlertAudioSettings(context).audioUsage())
                         .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
                 tone.play();
                 if (tone.isPlaying()) return tone;

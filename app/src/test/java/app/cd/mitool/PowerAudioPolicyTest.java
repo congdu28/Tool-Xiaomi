@@ -36,4 +36,21 @@ public class PowerAudioPolicyTest {
         assertEquals(2, AudioModePolicy.combine(false, true, true));
         assertEquals(3, AudioModePolicy.combine(true, true, true));
     }
+    @Test public void audioChannelMapsToExpectedStreamAndUsageWithMediaFallback() {
+        assertEquals(AudioModePolicy.CHANNEL_MEDIA, AudioModePolicy.normalizeChannel(AudioModePolicy.CHANNEL_MEDIA));
+        assertEquals(AudioModePolicy.CHANNEL_RING, AudioModePolicy.normalizeChannel(AudioModePolicy.CHANNEL_RING));
+        assertEquals(AudioModePolicy.CHANNEL_ALARM, AudioModePolicy.normalizeChannel(AudioModePolicy.CHANNEL_ALARM));
+        assertEquals(AudioModePolicy.CHANNEL_MEDIA, AudioModePolicy.normalizeChannel(-1));
+        assertEquals(AudioModePolicy.CHANNEL_MEDIA, AudioModePolicy.normalizeChannel(99));
+
+        assertEquals(3, AudioModePolicy.streamTypeForChannel(AudioModePolicy.CHANNEL_MEDIA));
+        assertEquals(2, AudioModePolicy.streamTypeForChannel(AudioModePolicy.CHANNEL_RING));
+        assertEquals(4, AudioModePolicy.streamTypeForChannel(AudioModePolicy.CHANNEL_ALARM));
+        assertEquals(3, AudioModePolicy.streamTypeForChannel(99));
+
+        assertEquals(1, AudioModePolicy.usageForChannel(AudioModePolicy.CHANNEL_MEDIA));
+        assertEquals(6, AudioModePolicy.usageForChannel(AudioModePolicy.CHANNEL_RING));
+        assertEquals(4, AudioModePolicy.usageForChannel(AudioModePolicy.CHANNEL_ALARM));
+        assertEquals(1, AudioModePolicy.usageForChannel(-5));
+    }
 }

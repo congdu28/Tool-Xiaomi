@@ -19,6 +19,7 @@ import app.cd.mitool.R;
 public final class VoiceAlertHelper {
     public interface StatusCallback { void onStatus(int message); }
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static Context appContext;
     private static TextToSpeech engine;
     private static boolean ready, initializing;
     private static int generation, serial;
@@ -36,6 +37,7 @@ public final class VoiceAlertHelper {
     private VoiceAlertHelper() {}
     public static void prepare(Context context, StatusCallback callback) {
         Context app = context.getApplicationContext();
+        appContext = app;
         MAIN.post(() -> {
             if (ready) { if (callback != null) callback.onStatus(status); return; }
             if (callback != null) checks.add(callback);
@@ -48,6 +50,7 @@ public final class VoiceAlertHelper {
     }
     public static void speak(Context context, String text, Runnable fallback, StatusCallback callback) {
         Context app = context.getApplicationContext();
+        appContext = app;
         MAIN.post(() -> {
             Request request = new Request(text, fallback, callback);
             if (ready) { dispatch(request); return; }
@@ -72,7 +75,8 @@ public final class VoiceAlertHelper {
                     if (engine.setLanguage(new Locale("vi", "VN")) < TextToSpeech.LANG_AVAILABLE) {
                         initializationFailed(); return;
                     }
-                    engine.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                    engine.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(new AlertAudioSettings(app).audioUsage())
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
                     engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                         @Override public void onStart(String id) { MAIN.post(() -> {
@@ -106,8 +110,15 @@ public final class VoiceAlertHelper {
         String id = "MiTool_" + (++serial);
         active.put(id, request);
         try {
+            int usage = appContext != null ? new AlertAudioSettings(appContext).audioUsage() : AudioAttributes.USAGE_MEDIA;
+            int streamType = appContext != null ? new AlertAudioSettings(appContext).streamType() : android.media.AudioManager.STREAM_MUSIC;
+            if (engine != null) {
+                engine.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(usage)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            }
             android.os.Bundle parameters = new android.os.Bundle();
-            parameters.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_ALARM);
+            parameters.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, streamType);
             if (engine == null || engine.speak(request.text, TextToSpeech.QUEUE_ADD, parameters, id) != TextToSpeech.SUCCESS) {
                 active.remove(id); fail(request, R.string.audio_failed); return;
             }

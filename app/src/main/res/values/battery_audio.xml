@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="audio_events">Âm báo theo sự kiện</string>
-    <string name="audio_help">Mỗi sự kiện chỉ cấu hình một lần. Chuông và giọng nói dùng âm lượng báo thức. Nếu không phát được tiếng Việt, chế độ giọng nói sẽ dùng chuông dự phòng.</string>
+    <string name="audio_channel_label">Kênh âm lượng</string>
+    <string-array name="audio_channels">
+        <item>Phương tiện (Media)</item>
+        <item>Nhạc chuông</item>
+        <item>Báo thức</item>
+    </string-array>
+    <string name="audio_help">Mỗi sự kiện chỉ cấu hình một lần. Giọng nói và chuông dùng chung kênh âm lượng bạn chọn ở trên. Nếu không phát được tiếng Việt, chế độ giọng nói sẽ dùng chuông dự phòng.</string>
     <string name="audio_connect">Khi cắm sạc</string>
     <string name="audio_disconnect">Khi rút sạc</string>
     <string name="audio_target">Đạt ngưỡng bảo vệ (%1$d%%)</string>
@@ -20,8 +26,10 @@
     <string name="audio_missing">Chưa có bộ đọc tiếng Việt hoạt động. Chọn chuông hoặc cài/bật giọng đọc tiếng Việt trong hệ thống.</string>
     <string name="audio_failed">Không phát được giọng nói. Đã chuyển sang chuông dự phòng cho sự kiện này.</string>
     <string name="audio_volume_zero">Âm lượng báo thức đang bằng 0; âm báo sẽ không nghe được. Mở cài đặt âm lượng để điều chỉnh.</string>
+    <string name="audio_ring_volume_zero">Âm lượng nhạc chuông đang bằng 0; âm báo sẽ không nghe được. Mở cài đặt âm lượng để điều chỉnh.</string>
+    <string name="audio_media_volume_zero">Âm lượng phương tiện (Media) đang bằng 0; giọng nói sẽ không nghe được. Mở cài đặt âm lượng để điều chỉnh.</string>
     <string name="audio_test_sentence">Mi Tool đang thử thông báo sạc bằng tiếng Việt.</string>
-    <string name="audio_ring_started">Android đã bắt đầu phát chuông thử. Nếu chưa nghe được, kiểm tra âm lượng báo thức và chế độ Không làm phiền.</string>
+    <string name="audio_ring_started">Android đã bắt đầu phát chuông thử. Nếu chưa nghe được, kiểm tra âm lượng kênh đã chọn và chế độ Không làm phiền.</string>
     <string name="audio_ring_failed">Chưa phát được chuông. Kiểm tra âm thanh mặc định và quyền đọc tệp chuông.</string>
     <string name="audio_no_voice_needed">Chuông không cần bộ đọc tiếng Việt. Bấm Thử giọng nói nếu bạn muốn kiểm tra giọng đọc.</string>
     <string name="charging_ambient_title">Màn hình sạc Ambient</string>
