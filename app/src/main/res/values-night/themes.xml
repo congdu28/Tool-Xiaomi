@@ -3,7 +3,7 @@
   <style name="Theme.ToolXiaomi" parent="Theme.Material3.DayNight.NoActionBar">
     <item name="colorPrimary">@color/mi_orange</item>
     <item name="colorPrimaryVariant">@color/mi_orange_dark</item>
-    <item name="colorOnPrimary">#201006</item>
+    <item name="colorOnPrimary">#FFFFFF</item>
     <item name="colorSecondaryContainer">@color/card_highlight</item>
     <item name="colorOnSecondaryContainer">@color/mi_orange</item>
     <item name="android:statusBarColor">@color/bg_dark</item>

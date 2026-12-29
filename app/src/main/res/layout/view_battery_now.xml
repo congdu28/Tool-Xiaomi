@@ -96,7 +96,7 @@
             android:layout_weight="1"
             android:minHeight="54dp"
             android:gravity="center"
-            android:background="@drawable/bg_card_rounded"
+            android:background="@drawable/bg_nested_tile"
             android:orientation="vertical"
             android:padding="8dp">
           <TextView
@@ -127,7 +127,7 @@
             android:layout_weight="1"
             android:minHeight="54dp"
             android:gravity="center"
-            android:background="@drawable/bg_card_rounded"
+            android:background="@drawable/bg_nested_tile"
             android:orientation="vertical"
             android:padding="8dp">
           <TextView
@@ -159,7 +159,7 @@
             android:layout_weight="1"
             android:minHeight="54dp"
             android:gravity="center"
-            android:background="@drawable/bg_card_rounded"
+            android:background="@drawable/bg_nested_tile"
             android:orientation="vertical"
             android:padding="8dp">
           <TextView

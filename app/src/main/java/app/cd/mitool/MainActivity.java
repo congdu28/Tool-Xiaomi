@@ -158,7 +158,9 @@ public class MainActivity extends AppCompatActivity {
         SotHelper.ensureInitialized(this);
         overview = new DeviceOverview(this, savedInstanceState != null
                 && savedInstanceState.getBoolean("device_details_expanded"));
-        navigation = new MainNavigation(this, () -> catalog.hideKeyboard(), () -> catalog.focusSearch(),
+        navigation = new MainNavigation(this,
+                () -> { if (catalog != null) catalog.hideKeyboard(); },
+                () -> { if (catalog != null) catalog.focusSearch(); },
                 this::onDestinationSelected);
         ramCleaner = new RamCleanerUi(this);
         gameTools = new GameToolsSheet(this, prefs, this::showRamCleaner, () -> {
@@ -204,7 +206,7 @@ public class MainActivity extends AppCompatActivity {
             showRamCleaner(null);
         } else if (intent.getIntExtra("extra_tab_index", -1) == 1) {
             navigation.select(R.id.nav_battery);
-            battery.openUsage();
+            if (battery != null) battery.openUsage();
         }
         if (intent.getBooleanExtra(UpdateHelper.EXTRA_OPEN_UPDATE_DIALOG, false)) {
             updateUi.openFromNotification();
@@ -249,6 +251,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupOverviewActions() {
         bindQuickAction(R.id.btn_quick_game_mode, FeatureCatalog.Feature.GAMING);
+        bindQuickAction(R.id.btn_quick_battery_alert, FeatureCatalog.Feature.ALERTS);
         bindQuickAction(R.id.btn_quick_hz, FeatureCatalog.Feature.REFRESH_RATE);
         bindQuickAction(R.id.btn_quick_dns, FeatureCatalog.Feature.DNS);
         bindQuickAction(R.id.btn_quick_notifications, FeatureCatalog.Feature.NOTIFICATIONS);
@@ -258,7 +261,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btn_all_tools).setOnClickListener(v -> navigation.select(R.id.nav_tools));
         findViewById(R.id.card_overview_battery).setOnClickListener(v -> {
             navigation.select(R.id.nav_battery);
-            battery.openCurrentBattery();
+            if (battery != null) battery.openCurrentBattery();
         });
         findViewById(R.id.tv_device_shizuku_badge).setOnClickListener(v -> navigation.select(R.id.nav_settings));
     }
@@ -1566,10 +1569,11 @@ public class MainActivity extends AppCompatActivity {
         if (requestCode == REQ_PICK_RINGTONE && resultCode == RESULT_OK && data != null) {
             Uri uri = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
             if (uri != null) {
-                String title = RingtoneManager.getRingtone(this, uri).getTitle(this);
+                android.media.Ringtone picked = RingtoneManager.getRingtone(this, uri);
+                String title = picked != null ? picked.getTitle(this) : "";
                 prefs.setCustomAlertToneUri(uri.toString());
                 prefs.setCustomAlertToneTitle(title);
-                Toast.makeText(this, "Đã chọn âm báo: " + title, Toast.LENGTH_SHORT).show();
+                if (!title.isEmpty()) Toast.makeText(this, "Đã chọn âm báo: " + title, Toast.LENGTH_SHORT).show();
             }
         }
     }

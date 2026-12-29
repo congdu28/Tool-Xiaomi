@@ -1,5 +1,6 @@
 package app.cd.mitool.ui;
 
+import android.content.res.ColorStateList;
 import android.os.Build;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -12,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -53,39 +55,41 @@ public final class FeatureCatalog {
 
     public enum Feature {
         GAMING(Category.PERFORMANCE, R.id.card_tool_game_fps, R.string.feature_gaming,
-                R.string.feature_gaming_desc, R.drawable.ic_feature_gaming, R.string.tool_alias_game),
+                R.string.feature_gaming_desc, R.drawable.ic_feature_gaming, R.color.ios_indigo, R.string.tool_alias_game),
         MEMORY(Category.PERFORMANCE, R.id.card_tool_ram, R.string.feature_memory,
-                R.string.feature_memory_desc, R.drawable.ic_feature_memory, R.string.tool_alias_ram),
+                R.string.feature_memory_desc, R.drawable.ic_feature_memory, R.color.ios_green, R.string.tool_alias_ram),
         ALERTS(Category.BATTERY, R.id.card_tool_battery_alert, R.string.feature_alerts,
-                R.string.feature_alerts_desc, R.drawable.ic_feature_battery, R.string.tool_alias_alerts),
+                R.string.feature_alerts_desc, R.drawable.ic_feature_battery, R.color.ios_orange, R.string.tool_alias_alerts),
         NOTIFICATIONS(Category.BATTERY, R.id.card_tool_notif_fix, R.string.feature_notifications,
-                R.string.feature_notifications_desc, R.drawable.ic_feature_notifications, R.string.tool_alias_notifications),
+                R.string.feature_notifications_desc, R.drawable.ic_feature_notifications, R.color.ios_red, R.string.tool_alias_notifications),
         DNS(Category.CONNECTIONS, R.id.card_tool_private_dns, R.string.feature_dns,
-                R.string.feature_dns_desc, R.drawable.ic_feature_dns, R.string.tool_alias_dns),
+                R.string.feature_dns_desc, R.drawable.ic_feature_dns, R.color.ios_blue, R.string.tool_alias_dns),
         CALLS(Category.CONNECTIONS, R.id.card_tool_volte, R.string.feature_calls,
-                R.string.feature_calls_desc, R.drawable.ic_feature_calls, R.string.tool_alias_calls),
+                R.string.feature_calls_desc, R.drawable.ic_feature_calls, R.color.ios_green, R.string.tool_alias_calls),
         REFRESH_RATE(Category.DISPLAY, R.id.card_tool_hz, R.string.feature_display,
-                R.string.feature_display_desc, R.drawable.ic_feature_display, R.string.tool_alias_hz),
+                R.string.feature_display_desc, R.drawable.ic_feature_display, R.color.ios_teal, R.string.tool_alias_hz),
         CLOCK(Category.DISPLAY, R.id.card_tool_clock, R.string.feature_clock,
-                R.string.feature_clock_desc, R.drawable.ic_feature_clock, R.string.tool_alias_clock),
+                R.string.feature_clock_desc, R.drawable.ic_feature_clock, R.color.ios_purple, R.string.tool_alias_clock),
         SYSTEM_SHORTCUTS(Category.SYSTEM, R.id.card_tool_miui_utils, R.string.feature_system,
-                R.string.feature_system_desc, R.drawable.ic_feature_system, R.string.tool_alias_system),
+                R.string.feature_system_desc, R.drawable.ic_feature_system, R.color.ios_gray, R.string.tool_alias_system),
         PACKAGES(Category.SYSTEM, R.id.card_tool_debloater, R.string.feature_packages,
-                R.string.feature_packages_desc, R.drawable.ic_feature_packages, R.string.tool_alias_debloat);
+                R.string.feature_packages_desc, R.drawable.ic_feature_packages, R.color.ios_orange, R.string.tool_alias_debloat);
 
         final Category category;
         final int id;
         final int title;
         final int description;
         final int icon;
+        final int badgeColor;
         final int aliases;
 
-        Feature(Category category, int id, int title, int description, int icon, int aliases) {
+        Feature(Category category, int id, int title, int description, int icon, int badgeColor, int aliases) {
             this.category = category;
             this.id = id;
             this.title = title;
             this.description = description;
             this.icon = icon;
+            this.badgeColor = badgeColor;
             this.aliases = aliases;
         }
     }
@@ -140,6 +144,11 @@ public final class FeatureCatalog {
                 description.setText(feature.description);
                 ImageView icon = view.findViewById(R.id.feature_icon);
                 icon.setImageResource(feature.icon);
+                View iconBg = view.findViewById(R.id.feature_icon_bg);
+                if (iconBg != null) {
+                    iconBg.setBackgroundTintList(ColorStateList.valueOf(
+                            ContextCompat.getColor(activity, feature.badgeColor)));
+                }
 
                 String index = FeatureSearch.normalize(activity.getString(feature.title) + " "
                         + activity.getString(feature.description) + " " + activity.getString(feature.aliases));

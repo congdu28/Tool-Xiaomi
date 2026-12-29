@@ -91,7 +91,7 @@ public final class DeviceOverview {
             status = R.string.shizuku_inactive_short;
         }
         TextView shizuku = activity.findViewById(R.id.tv_device_shizuku_badge);
-        shizuku.setText(status);
+        if (shizuku != null) shizuku.setText(status);
     }
 
     public void refresh() {
@@ -176,12 +176,12 @@ public final class DeviceOverview {
 
     private void text(int id, CharSequence content) {
         TextView view = activity.findViewById(id);
-        view.setText(content);
+        if (view != null) view.setText(content);
     }
 
     private void progress(int id, int value) {
         ProgressBar view = activity.findViewById(id);
-        view.setProgress(value);
+        if (view != null) view.setProgress(value);
     }
 
     private String formatted(int id, Object... args) {

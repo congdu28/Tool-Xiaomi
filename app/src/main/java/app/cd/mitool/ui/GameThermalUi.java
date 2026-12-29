@@ -115,7 +115,7 @@ public final class GameThermalUi {
         Runnable refreshInspection = () -> {
             renderConfigControls.run();
             GamingFpsHelper.inspectThermalState(activity, targetPkg[0], info -> {
-                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (activity.isFinishing() || activity.isDestroyed() || !view.isAttachedToWindow()) return;
                 if (tvThermalStatus != null) {
                     String thermalLabel = info.thermalStatus >= 0
                             ? GameThermalPolicy.thermalStatusLabel(info.thermalStatus)
@@ -126,7 +126,7 @@ public final class GameThermalUi {
                     int colorRes = (info.batteryTempC >= 43.0f || info.thermalStatus >= 3)
                             ? R.color.neon_red
                             : (info.batteryTempC >= 40.0f || GameThermalPolicy.isThrottlingThermalStatus(info.thermalStatus))
-                                    ? R.color.mi_orange
+                                    ? R.color.neon_yellow
                                     : R.color.neon_cyan;
                     tvThermalStatus.setTextColor(ContextCompat.getColor(activity, colorRes));
                 }
@@ -265,11 +265,12 @@ public final class GameThermalUi {
             GameThermalPolicy.Config cfg = currentConfig(prefs, activePreset[0], targetPkg[0]);
             GamingFpsHelper.applyThermalOptimization(activity, targetPkg[0], cfg, res -> {
                 busy[0] = false;
+                if (activity.isFinishing() || activity.isDestroyed() || !view.isAttachedToWindow()) return;
                 if (btnApply != null) btnApply.setEnabled(true);
                 if (btnApplyLaunch != null) btnApplyLaunch.setEnabled(true);
                 if (tvResultTitle != null) {
                     tvResultTitle.setText(res.success ? "Đã áp dụng tối ưu chống quá nhiệt" : "Chưa áp dụng thành công");
-                    tvResultTitle.setTextColor(ContextCompat.getColor(activity, res.success ? R.color.neon_green : R.color.mi_orange));
+                    tvResultTitle.setTextColor(ContextCompat.getColor(activity, res.success ? R.color.neon_green : R.color.neon_yellow));
                 }
                 if (tvResultDesc != null && res.details != null && !res.details.isEmpty()) {
                     tvResultDesc.setText(res.details);
@@ -298,10 +299,11 @@ public final class GameThermalUi {
                 btnRestore.setEnabled(false);
                 GamingFpsHelper.restoreThermalOptimization(activity, targetPkg[0], res -> {
                     busy[0] = false;
+                    if (activity.isFinishing() || activity.isDestroyed() || !view.isAttachedToWindow()) return;
                     btnRestore.setEnabled(true);
                     if (tvResultTitle != null) {
                         tvResultTitle.setText(res.success ? "Đã khôi phục mặc định" : "Chưa khôi phục được");
-                        tvResultTitle.setTextColor(ContextCompat.getColor(activity, res.success ? R.color.neon_cyan : R.color.mi_orange));
+                        tvResultTitle.setTextColor(ContextCompat.getColor(activity, res.success ? R.color.neon_cyan : R.color.neon_yellow));
                     }
                     if (tvResultDesc != null && res.details != null && !res.details.isEmpty()) {
                         tvResultDesc.setText(res.details);

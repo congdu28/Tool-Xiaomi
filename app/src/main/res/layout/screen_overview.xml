@@ -14,9 +14,9 @@
       android:layout_height="wrap_content"
       android:orientation="vertical"
       android:layout_gravity="top|center_horizontal"
-      android:paddingStart="20dp"
-      android:paddingEnd="20dp"
-      android:paddingTop="12dp">
+      android:paddingStart="18dp"
+      android:paddingEnd="18dp"
+      android:paddingTop="10dp">
     <TextView
         style="@style/TextAppearance.MiTool.Page"
         android:layout_width="match_parent"
@@ -29,7 +29,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:cardBackgroundColor="@color/overview_hero"
-        app:cardCornerRadius="26dp"
+        app:cardCornerRadius="24dp"
         app:strokeWidth="0dp">
       <LinearLayout
           android:layout_width="match_parent"
@@ -42,8 +42,8 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
           <FrameLayout
-              android:layout_width="48dp"
-              android:layout_height="48dp"
+              android:layout_width="46dp"
+              android:layout_height="46dp"
               android:background="@drawable/bg_overview_device"
               android:layout_marginEnd="14dp">
             <androidx.appcompat.widget.AppCompatImageView
@@ -70,7 +70,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/tv_device_os_header"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:text="@string/value_unknown"/>
           </LinearLayout>
         </LinearLayout>
@@ -80,11 +80,13 @@
             android:layout_height="wrap_content"
             android:id="@+id/tv_device_shizuku_badge"
             android:text="@string/shizuku_inactive_short"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             app:icon="@drawable/ic_shield_check"
             app:iconTint="@color/overview_hero_accent"/>
       </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
+
+    <!-- Live Metric Cards (iOS Widget Grid) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -104,18 +106,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="14dp">
-          <androidx.appcompat.widget.AppCompatImageView
-              android:layout_width="24dp"
-              android:layout_height="24dp"
-              android:src="@drawable/ic_battery_bolt"
-              app:tint="@color/neon_green"
-              android:importantForAccessibility="no"/>
+            android:padding="16dp">
+          <FrameLayout
+              android:layout_width="34dp"
+              android:layout_height="34dp"
+              android:background="@drawable/bg_feature_icon"
+              android:backgroundTint="@color/ios_green">
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_battery_bolt"
+                app:tint="@color/white"
+                android:importantForAccessibility="no"/>
+          </FrameLayout>
           <TextView
               style="@style/TextAppearance.MiTool.Body"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:layout_marginTop="8dp"
+              android:layout_marginTop="10dp"
               android:text="@string/overview_battery_short"/>
           <TextView
               style="@style/TextAppearance.MiTool.Metric"
@@ -146,18 +155,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="14dp">
-          <androidx.appcompat.widget.AppCompatImageView
-              android:layout_width="24dp"
-              android:layout_height="24dp"
-              android:src="@drawable/ic_ram"
-              app:tint="@color/mi_orange"
-              android:importantForAccessibility="no"/>
+            android:padding="16dp">
+          <FrameLayout
+              android:layout_width="34dp"
+              android:layout_height="34dp"
+              android:background="@drawable/bg_feature_icon"
+              android:backgroundTint="@color/ios_blue">
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_ram"
+                app:tint="@color/white"
+                android:importantForAccessibility="no"/>
+          </FrameLayout>
           <TextView
               style="@style/TextAppearance.MiTool.Body"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:layout_marginTop="8dp"
+              android:layout_marginTop="10dp"
               android:text="@string/ram_cleanup_title"/>
           <TextView
               style="@style/TextAppearance.MiTool.Metric"
@@ -175,20 +191,39 @@
         </LinearLayout>
       </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-    <TextView
-        style="@style/TextAppearance.MiTool.Section"
+
+    <!-- Quick Actions Header + See All Link -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:accessibilityHeading="true"
-        android:layout_marginTop="22dp"
-        android:layout_marginBottom="6dp"
-        android:text="@string/overview_quick_title"/>
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+      <TextView
+          style="@style/TextAppearance.MiTool.Section"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:accessibilityHeading="true"
+          android:text="@string/overview_quick_title"/>
+      <com.google.android.material.button.MaterialButton
+          style="@style/Widget.MiTool.Button.Text"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:id="@+id/btn_all_tools"
+          android:paddingLeft="8dp"
+          android:paddingRight="4dp"
+          android:text="@string/all_tools_action"/>
+    </LinearLayout>
+
+    <!-- 3x2 Color-Coded Quick Action Grid -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:baselineAligned="false"
-        android:layout_marginBottom="4dp">
+        android:layout_marginBottom="8dp">
       <com.google.android.material.button.MaterialButton
           style="@style/Widget.MiTool.Button.Quick"
           android:layout_width="0dp"
@@ -197,7 +232,25 @@
           android:text="@string/quick_gaming"
           android:layout_weight="1"
           android:layout_marginEnd="8dp"
-          app:icon="@drawable/ic_feature_gaming"/>
+          app:icon="@drawable/ic_feature_gaming"
+          app:iconTint="@color/ios_indigo"/>
+      <com.google.android.material.button.MaterialButton
+          style="@style/Widget.MiTool.Button.Quick"
+          android:layout_width="0dp"
+          android:layout_height="match_parent"
+          android:id="@+id/btn_quick_battery_alert"
+          android:text="@string/quick_alerts"
+          android:layout_weight="1"
+          android:layout_marginEnd="0dp"
+          app:icon="@drawable/ic_feature_battery"
+          app:iconTint="@color/ios_orange"/>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:layout_marginBottom="8dp">
       <com.google.android.material.button.MaterialButton
           style="@style/Widget.MiTool.Button.Quick"
           android:layout_width="0dp"
@@ -205,15 +258,9 @@
           android:id="@+id/btn_quick_hz"
           android:text="@string/quick_hz"
           android:layout_weight="1"
-          android:layout_marginEnd="0dp"
-          app:icon="@drawable/ic_feature_display"/>
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:baselineAligned="false"
-        android:layout_marginBottom="4dp">
+          android:layout_marginEnd="8dp"
+          app:icon="@drawable/ic_feature_display"
+          app:iconTint="@color/ios_teal"/>
       <com.google.android.material.button.MaterialButton
           style="@style/Widget.MiTool.Button.Quick"
           android:layout_width="0dp"
@@ -221,17 +268,9 @@
           android:id="@+id/btn_quick_dns"
           android:text="@string/quick_dns"
           android:layout_weight="1"
-          android:layout_marginEnd="8dp"
-          app:icon="@drawable/ic_feature_dns"/>
-      <com.google.android.material.button.MaterialButton
-          style="@style/Widget.MiTool.Button.Quick"
-          android:layout_width="0dp"
-          android:layout_height="match_parent"
-          android:id="@+id/btn_quick_notifications"
-          android:text="@string/quick_notifications"
-          android:layout_weight="1"
           android:layout_marginEnd="0dp"
-          app:icon="@drawable/ic_feature_notifications"/>
+          app:icon="@drawable/ic_feature_dns"
+          app:iconTint="@color/ios_blue"/>
     </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
@@ -243,20 +282,22 @@
           style="@style/Widget.MiTool.Button.Quick"
           android:layout_width="0dp"
           android:layout_height="match_parent"
-          android:id="@+id/btn_quick_security_center"
-          android:text="@string/quick_security_center"
+          android:id="@+id/btn_quick_notifications"
+          android:text="@string/quick_notifications"
           android:layout_weight="1"
           android:layout_marginEnd="8dp"
-          app:icon="@drawable/ic_shield_check"/>
+          app:icon="@drawable/ic_feature_notifications"
+          app:iconTint="@color/ios_red"/>
       <com.google.android.material.button.MaterialButton
           style="@style/Widget.MiTool.Button.Quick"
           android:layout_width="0dp"
           android:layout_height="match_parent"
-          android:id="@+id/btn_all_tools"
-          android:text="@string/all_tools_action"
+          android:id="@+id/btn_quick_security_center"
+          android:text="@string/quick_security_center"
           android:layout_weight="1"
           android:layout_marginEnd="0dp"
-          app:icon="@drawable/ic_tools"/>
+          app:icon="@drawable/ic_shield_check"
+          app:iconTint="@color/ios_green"/>
     </LinearLayout>
     <com.google.android.material.button.MaterialButton
         style="@style/Widget.MiTool.Button.Text"

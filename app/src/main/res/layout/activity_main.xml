@@ -43,13 +43,13 @@
             android:src="@drawable/ic_search"
             android:contentDescription="@string/find_tool_action"
             android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="@color/text_primary"/>
+            app:tint="@color/mi_orange"/>
       </LinearLayout>
       <include layout="@layout/view_update_banner" />
     </LinearLayout>
     <View
         android:layout_width="match_parent"
-        android:layout_height="1dp"
+        android:layout_height="0.5dp"
         android:background="@color/card_dark_stroke"
         android:importantForAccessibility="no"/>
     <FrameLayout

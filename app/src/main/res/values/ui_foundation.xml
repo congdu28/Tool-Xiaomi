@@ -43,6 +43,7 @@
   <string name="battery_subtitle">Theo dõi công suất sạc, SOT và ứng dụng hao pin</string>
   <string name="settings_subtitle">Quản lý Shizuku, quyền chạy nền và giao diện</string>
   <string name="quick_gaming">Chống nóng game</string>
+  <string name="quick_alerts">Báo sạc &amp; giọng nói</string>
   <string name="quick_hz">Tần số quét</string>
   <string name="quick_security_center">Bảo mật Xiaomi</string>
   <string name="btn_open_security_center">Mở ứng dụng Bảo mật Xiaomi</string>
@@ -60,7 +61,7 @@
     <item name="android:textAllCaps">false</item>
     <item name="android:letterSpacing">0</item>
     <item name="android:maxLines">3</item>
-    <item name="cornerRadius">12dp</item>
+    <item name="cornerRadius">14dp</item>
     <item name="android:paddingLeft">16dp</item>
     <item name="android:paddingRight">16dp</item>
     <item name="android:paddingTop">10dp</item>

@@ -1,31 +1,41 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-  <color name="mi_orange">#FFAB7D</color>
-  <color name="mi_orange_dark">#CC5514</color>
-  <color name="mi_orange_light">#2E1A0E</color>
-  <color name="bg_dark">#181411</color>
-  <color name="card_dark">#231C18</color>
-  <color name="card_dark_stroke">#44372F</color>
-  <color name="card_highlight">#302620</color>
-  <color name="text_primary">#FAF1E9</color>
-  <color name="text_secondary">#D3C2B6</color>
-  <color name="text_muted">#B7A399</color>
-  <color name="overview_hero">#4A2C20</color>
-  <color name="overview_hero_control">#654132</color>
+  <!-- Apple iOS System OLED Dark Palette -->
+  <color name="mi_orange">#0A84FF</color>
+  <color name="mi_orange_dark">#0066CC</color>
+  <color name="mi_orange_light">#162C46</color>
+  <color name="bg_dark">#000000</color>
+  <color name="card_dark">#1C1C1E</color>
+  <color name="card_dark_stroke">#38383A</color>
+  <color name="card_highlight">#2C2C2E</color>
+  <color name="text_primary">#FFFFFF</color>
+  <color name="text_secondary">#AEAEB2</color>
+  <color name="text_muted">#8E8E93</color>
+  <color name="overview_hero">#162032</color>
+  <color name="overview_hero_control">#24324A</color>
   <color name="white">#FFFFFF</color>
   <color name="black">#000000</color>
-  <color name="neon_green">#89DDB3</color>
-  <color name="neon_yellow">#F4C777</color>
-  <color name="neon_cyan">#91D0F2</color>
-  <color name="neon_red">#FFA499</color>
-  <color name="badge_green_bg">#2000E676</color>
-  <color name="badge_green_stroke">#4D00E676</color>
-  <color name="badge_orange_bg">#20FF6900</color>
-  <color name="badge_orange_stroke">#4DFF6900</color>
-  <color name="badge_cyan_bg">#2000E5FF</color>
-  <color name="badge_cyan_stroke">#4D00E5FF</color>
+  <color name="neon_green">#30D158</color>
+  <color name="neon_yellow">#FF9F0A</color>
+  <color name="neon_cyan">#64D2FF</color>
+  <color name="neon_red">#FF453A</color>
+  <color name="badge_green_bg">#2230D158</color>
+  <color name="badge_green_stroke">#4D30D158</color>
+  <color name="badge_orange_bg">#220A84FF</color>
+  <color name="badge_orange_stroke">#4D0A84FF</color>
+  <color name="badge_cyan_bg">#2264D2FF</color>
+  <color name="badge_cyan_stroke">#4D64D2FF</color>
   <color name="overlay_black_50">#80000000</color>
   <color name="overlay_black_80">#CC000000</color>
   <color name="overlay_black_solid">#FF000000</color>
   <color name="overlay_transparent">#00000000</color>
+  <!-- iOS Squircle Icon Badges (Dark Mode) -->
+  <color name="ios_blue">#0A84FF</color>
+  <color name="ios_green">#30D158</color>
+  <color name="ios_orange">#FF9F0A</color>
+  <color name="ios_red">#FF453A</color>
+  <color name="ios_indigo">#5E5CE6</color>
+  <color name="ios_purple">#BF5AF2</color>
+  <color name="ios_teal">#40C8E0</color>
+  <color name="ios_gray">#636366</color>
 </resources>
